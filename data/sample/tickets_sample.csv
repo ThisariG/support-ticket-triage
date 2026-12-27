@@ -1,0 +1,369 @@
+subject,body,queue,priority,language
+Outage affecting all users,"Hello, The maintenance window overlaps with our month-end close. This is blocking our whole team.",Service Outages and Maintenance,medium,en
+How do I send this back,The device does not fit my setup and i want to return it. Please send me a return label. Thanks.,Returns and Exchanges,high,en
+Exchange for a different size,"Hi team, I would like to exchange the product for another colour. How long does the exchange take? Thank you for your help.",Returns and Exchanges,medium,en
+Status page not updated,"Hello, None of our users can reach the platform since this morning. This is blocking our whole team. Thanks.",Service Outages and Maintenance,low,en
+Return request,"Good morning, I received a different model than i ordered. Can I get a replacement instead? Kind regards.",Returns and Exchanges,medium,en
+How do I send this back,"Good morning, The device does not fit my setup and i want to return it. Please send me a return label. Best wishes.",Returns and Exchanges,high,en
+Platform unavailable,"Hello, The service has been unavailable for two hours. Can the maintenance be moved?",Service Outages and Maintenance,low,en
+Invoice shows wrong amount,"Hello, I was billed after cancelling my subscription. Please correct the invoice.",Billing and Payments,medium,en
+App crashes on startup,"Hello, The dashboard freezes when i apply a filter. Logs are attached, please investigate. Thanks.",Technical Support,low,en
+App crashes on startup,"Hello, The api integration returns timeout errors. I already reinstalled and cleared the cache.",Technical Support,low,en
+Error when exporting data,"Hi team, Exporting a report fails with error code 500. Is there a known bug in the latest version? Kind regards.",Technical Support,medium,en
+Job application status,"Hello, I applied for a role last month and have not heard back. Could you check my application? Thanks.",Human Resources,high,en
+App crashes on startup,"Dear support, The desktop app crashes every time i open it. Logs are attached, please investigate. Thanks.",Technical Support,high,en
+Pricing for 50 users,"Hi team, We are evaluating your product for a team of 50 people. Could someone from sales contact me?",Sales and Pre-Sales,low,en
+Login page shows an error,Exporting a report fails with error code 500. Please help me troubleshoot this. Thank you for your help.,Technical Support,medium,en
+Rechnung falsch,Meine Rechnung enthält eine doppelte Gebühr. Bitte korrigieren.,Billing and Payments,medium,de
+Status page not updated,"Hi team, The system went offline during peak hours. Please confirm whether this is a known outage. Thanks.",Service Outages and Maintenance,medium,en
+Pricing for 50 users,We need to know if the product supports single sign-on before we buy. Do you offer an annual discount? Kind regards.,Sales and Pre-Sales,high,en
+Error when exporting data,"Good morning, Data stopped syncing between devices since the last update. I already reinstalled and cleared the cache.",Technical Support,low,en
+Wrong item delivered,"Dear support, I received a different model than i ordered. What is the return process? Best wishes.",Returns and Exchanges,low,en
+How do I send this back,"Good morning, I received a different model than i ordered. Please send me a return label. Thanks.",Returns and Exchanges,medium,en
+App crashes on startup,"Hi team, The desktop app crashes every time i open it. Logs are attached, please investigate. Thank you for your help.",Technical Support,low,en
+Exchange for a different size,"Hello, The item arrived damaged in the box. Can I get a replacement instead? Thanks.",Returns and Exchanges,medium,en
+Planned maintenance question,"Hi team, All requests to the cloud service fail in our region. Please confirm whether this is a known outage. Kind regards.",Service Outages and Maintenance,high,en
+How do I send this back,"Hi team, The item arrived damaged in the box. Please send me a return label. Kind regards.",Returns and Exchanges,high,en
+Question before buying,"Dear support, I would like a demo for our managers. Do you offer an annual discount? Kind regards.",Sales and Pre-Sales,medium,en
+Question before buying,"Good morning, I want to compare the business and enterprise plans. Please send a quote. Thanks.",Sales and Pre-Sales,high,en
+Pricing for 50 users,"Dear support, I want to compare the business and enterprise plans. Could someone from sales contact me? Thanks.",Sales and Pre-Sales,low,en
+Return request,"Hello, I would like to exchange the product for another colour. How long does the exchange take? Best wishes.",Returns and Exchanges,high,en
+Login page shows an error,"Hi team, Data stopped syncing between devices since the last update. I already reinstalled and cleared the cache. Best wishes.",Technical Support,high,en
+Pricing for 50 users,"Hi team, I want to compare the business and enterprise plans. Can we schedule a call next week? Kind regards.",Sales and Pre-Sales,high,en
+Job application status,"Good morning, I applied for a role last month and have not heard back. Could you check my application? Thank you for your help.",Human Resources,medium,en
+Error when exporting data,"Hi team, Exporting a report fails with error code 500. I already reinstalled and cleared the cache. Thank you for your help.",Technical Support,high,en
+Sync not working,The desktop app crashes every time i open it. Is there a known bug in the latest version? Best wishes.,Technical Support,low,en
+Platform unavailable,"Hello, The system went offline during peak hours. Can the maintenance be moved?",Service Outages and Maintenance,high,en
+App crashes on startup,"Hello, The api integration returns timeout errors. Logs are attached, please investigate. Thanks.",Technical Support,high,en
+App crashes on startup,"Hi team, The dashboard freezes when i apply a filter. Logs are attached, please investigate. Kind regards.",Technical Support,low,en
+Return request,"Hello, The device does not fit my setup and i want to return it. Please send me a return label. Kind regards.",Returns and Exchanges,medium,en
+Enterprise plan details,"Hello, We are evaluating your product for a team of 50 people. Please send a quote. Thanks.",Sales and Pre-Sales,high,en
+Discount for non-profits,We need to know if the product supports single sign-on before we buy. Can we schedule a call next week?,Sales and Pre-Sales,high,en
+Payment failed,I was billed after cancelling my subscription. Please correct the invoice. Best wishes.,Billing and Payments,high,en
+Login page shows an error,Exporting a report fails with error code 500. Is there a known bug in the latest version? Thanks.,Technical Support,low,en
+How do I send this back,"Hello, The package was missing a part. Can I get a replacement instead? Kind regards.",Returns and Exchanges,high,en
+App crashes on startup,"Good morning, The desktop app crashes every time i open it. I already reinstalled and cleared the cache.",Technical Support,high,en
+Outage affecting all users,"Good morning, The maintenance window overlaps with our month-end close. Can the maintenance be moved? Kind regards.",Service Outages and Maintenance,low,en
+Error when exporting data,"Hi team, The desktop app crashes every time i open it. Logs are attached, please investigate. Kind regards.",Technical Support,high,en
+Wrong item delivered,"Dear support, I received a different model than i ordered. What is the return process? Kind regards.",Returns and Exchanges,low,en
+Pricing for 50 users,I want to compare the business and enterprise plans. Do you offer an annual discount? Thanks.,Sales and Pre-Sales,medium,en
+App crashes on startup,"Hi team, The desktop app crashes every time i open it. Is there a known bug in the latest version? Best wishes.",Technical Support,medium,en
+Return request,"Good morning, I would like to exchange the product for another colour. How long does the exchange take?",Returns and Exchanges,medium,en
+Platform unavailable,"Good morning, None of our users can reach the platform since this morning. Please confirm whether this is a known outage.",Service Outages and Maintenance,medium,en
+Status page not updated,None of our users can reach the platform since this morning. Please confirm whether this is a known outage. Thank you for your help.,Service Outages and Maintenance,high,en
+Enterprise plan details,"Dear support, I want to compare the business and enterprise plans. Could someone from sales contact me? Thanks.",Sales and Pre-Sales,low,en
+Service is down,"Hi team, None of our users can reach the platform since this morning. Please confirm whether this is a known outage. Kind regards.",Service Outages and Maintenance,medium,en
+Unexpected subscription fee,"Dear support, The tax amount on my bill looks wrong. Please explain the extra fee on my statement. Kind regards.",Billing and Payments,medium,en
+Login page shows an error,"Hello, The desktop app crashes every time i open it. Please help me troubleshoot this.",Technical Support,medium,en
+Damaged product,"Good morning, The package was missing a part. What is the return process? Thank you for your help.",Returns and Exchanges,medium,en
+Wrong item delivered,"Hi team, The package was missing a part. Can I get a replacement instead? Thanks.",Returns and Exchanges,low,en
+Unexpected subscription fee,"Dear support, I was billed after cancelling my subscription. Please explain the extra fee on my statement. Kind regards.",Billing and Payments,high,en
+Question before buying,"Hello, We need to know if the product supports single sign-on before we buy. Can we schedule a call next week? Thanks.",Sales and Pre-Sales,low,en
+Wrong item delivered,"Dear support, The item arrived damaged in the box. What is the return process?",Returns and Exchanges,low,en
+Wrong item delivered,"Hi team, I received a different model than i ordered. What is the return process?",Returns and Exchanges,medium,en
+Discount for non-profits,"Hello, We are evaluating your product for a team of 50 people. Could someone from sales contact me?",Sales and Pre-Sales,high,en
+Pricing for 50 users,"Hi team, I want to compare the business and enterprise plans. Could someone from sales contact me? Thanks.",Sales and Pre-Sales,high,en
+Discount for non-profits,"Hello, We are evaluating your product for a team of 50 people. Could someone from sales contact me? Thanks.",Sales and Pre-Sales,medium,en
+Planned maintenance question,"Good morning, None of our users can reach the platform since this morning. Please confirm whether this is a known outage. Kind regards.",Service Outages and Maintenance,high,en
+Platform unavailable,"Hi team, All requests to the cloud service fail in our region. Please confirm whether this is a known outage. Kind regards.",Service Outages and Maintenance,medium,en
+Wrong item delivered,"Good morning, The item arrived damaged in the box. Please send me a return label. Best wishes.",Returns and Exchanges,medium,en
+Request a product demo,"Dear support, We are evaluating your product for a team of 50 people. Do you offer an annual discount?",Sales and Pre-Sales,high,en
+Pricing for 50 users,"Dear support, I would like a demo for our managers. Do you offer an annual discount? Thanks.",Sales and Pre-Sales,low,en
+Exchange for a different size,"Dear support, The item arrived damaged in the box. Please send me a return label. Kind regards.",Returns and Exchanges,low,en
+Rechnung falsch,Meine Rechnung enthält eine doppelte Gebühr. Bitte korrigieren.,Billing and Payments,medium,de
+Charged twice this month,"Dear support, The invoice total includes a fee i did not agree to. I need an updated invoice for accounting. Kind regards.",Billing and Payments,medium,en
+Outage affecting all users,"Hi team, The maintenance window overlaps with our month-end close. Can the maintenance be moved? Thank you for your help.",Service Outages and Maintenance,medium,en
+Wrong item delivered,"Good morning, The package was missing a part. Please send me a return label.",Returns and Exchanges,medium,en
+Charged twice this month,"Good morning, I was billed after cancelling my subscription. I need an updated invoice for accounting. Thanks.",Billing and Payments,medium,en
+Exchange for a different size,I received a different model than i ordered. Please send me a return label. Best wishes.,Returns and Exchanges,low,en
+Invoice shows wrong amount,The invoice total includes a fee i did not agree to. Please explain the extra fee on my statement. Best wishes.,Billing and Payments,high,en
+Discount for non-profits,"Hi team, I would like a demo for our managers. Could someone from sales contact me? Thank you for your help.",Sales and Pre-Sales,medium,en
+App crashes on startup,"Good morning, Data stopped syncing between devices since the last update. I already reinstalled and cleared the cache. Thank you for your help.",Technical Support,medium,en
+Exchange for a different size,"Hi team, The package was missing a part. How long does the exchange take? Thanks.",Returns and Exchanges,high,en
+Status page not updated,"Good morning, All requests to the cloud service fail in our region. Can the maintenance be moved? Thanks.",Service Outages and Maintenance,medium,en
+Unexpected subscription fee,I was billed after cancelling my subscription. I need an updated invoice for accounting. Thanks.,Billing and Payments,low,en
+Platform unavailable,"Hello, None of our users can reach the platform since this morning. Please confirm whether this is a known outage.",Service Outages and Maintenance,low,en
+Request a product demo,We are evaluating your product for a team of 50 people. Could someone from sales contact me?,Sales and Pre-Sales,high,en
+Planned maintenance question,The service has been unavailable for two hours. This is blocking our whole team.,Service Outages and Maintenance,low,en
+Return request,"Hello, I received a different model than i ordered. What is the return process? Best wishes.",Returns and Exchanges,medium,en
+Pricing for 50 users,"Dear support, Our school is interested in a volume licence. Do you offer an annual discount? Thanks.",Sales and Pre-Sales,high,en
+Integration stopped working,"Good morning, Data stopped syncing between devices since the last update. Logs are attached, please investigate. Thanks.",Technical Support,high,en
+Login page shows an error,"Hi team, The desktop app crashes every time i open it. Logs are attached, please investigate.",Technical Support,medium,en
+Charged twice this month,"Good morning, My card payment was declined although the card is valid. Please correct the invoice. Kind regards.",Billing and Payments,high,en
+Wrong item delivered,"Good morning, The package was missing a part. Please send me a return label. Thanks.",Returns and Exchanges,medium,en
+Error when exporting data,"Dear support, Exporting a report fails with error code 500. I already reinstalled and cleared the cache. Thank you for your help.",Technical Support,medium,en
+Question about my bill,I was charged twice for the same invoice. Please correct the invoice.,Billing and Payments,low,en
+Discount for non-profits,"Hi team, I want to compare the business and enterprise plans. Can we schedule a call next week? Kind regards.",Sales and Pre-Sales,high,en
+Login page shows an error,"Dear support, Data stopped syncing between devices since the last update. Is there a known bug in the latest version? Thanks.",Technical Support,medium,en
+Question before buying,"Dear support, I would like a demo for our managers. Please send a quote. Kind regards.",Sales and Pre-Sales,high,en
+Service is down,"Hello, None of our users can reach the platform since this morning. This is blocking our whole team. Kind regards.",Service Outages and Maintenance,low,en
+Question before buying,"Dear support, Our school is interested in a volume licence. Please send a quote.",Sales and Pre-Sales,medium,en
+Request a product demo,"Hi team, We need to know if the product supports single sign-on before we buy. Do you offer an annual discount? Thank you for your help.",Sales and Pre-Sales,medium,en
+Payment failed,"Hi team, The tax amount on my bill looks wrong. Please explain the extra fee on my statement. Best wishes.",Billing and Payments,high,en
+Damaged product,"Dear support, I would like to exchange the product for another colour. Please send me a return label. Kind regards.",Returns and Exchanges,low,en
+Sync not working,"Good morning, The dashboard freezes when i apply a filter. Logs are attached, please investigate. Thank you for your help.",Technical Support,low,en
+Job application status,"Hi team, I applied for a role last month and have not heard back. Could you check my application? Best wishes.",Human Resources,high,en
+Discount for non-profits,I would like a demo for our managers. Could someone from sales contact me? Thank you for your help.,Sales and Pre-Sales,medium,en
+Unexpected subscription fee,"Good morning, The invoice total includes a fee i did not agree to. Please explain the extra fee on my statement. Thank you for your help.",Billing and Payments,medium,en
+Exchange for a different size,"Hello, I would like to exchange the product for another colour. How long does the exchange take? Best wishes.",Returns and Exchanges,medium,en
+Platform unavailable,"Good morning, The maintenance window overlaps with our month-end close. Please confirm whether this is a known outage.",Service Outages and Maintenance,medium,en
+Enterprise plan details,"Good morning, We need to know if the product supports single sign-on before we buy. Do you offer an annual discount? Best wishes.",Sales and Pre-Sales,high,en
+Outage affecting all users,All requests to the cloud service fail in our region. When will service be restored? Best wishes.,Service Outages and Maintenance,high,en
+Status page not updated,"Dear support, The system went offline during peak hours. Can the maintenance be moved? Thank you for your help.",Service Outages and Maintenance,low,en
+Wrong item delivered,"Dear support, The package was missing a part. Can I get a replacement instead? Best wishes.",Returns and Exchanges,low,en
+Discount for non-profits,"Hi team, I would like a demo for our managers. Do you offer an annual discount?",Sales and Pre-Sales,low,en
+Charged twice this month,"Hi team, The invoice total includes a fee i did not agree to. Please explain the extra fee on my statement. Thanks.",Billing and Payments,high,en
+Exchange for a different size,The item arrived damaged in the box. Please send me a return label.,Returns and Exchanges,medium,en
+Return request,"Dear support, I would like to exchange the product for another colour. What is the return process? Thanks.",Returns and Exchanges,low,en
+Charged twice this month,"Dear support, The invoice total includes a fee i did not agree to. I need an updated invoice for accounting. Best wishes.",Billing and Payments,high,en
+Login page shows an error,"Dear support, Data stopped syncing between devices since the last update. Is there a known bug in the latest version? Thank you for your help.",Technical Support,high,en
+Pricing for 50 users,"Hi team, I would like a demo for our managers. Could someone from sales contact me? Best wishes.",Sales and Pre-Sales,low,en
+Charged twice this month,I was billed after cancelling my subscription. Can you reverse the duplicate charge? Thank you for your help.,Billing and Payments,high,en
+Planned maintenance question,"Hello, None of our users can reach the platform since this morning. Can the maintenance be moved? Best wishes.",Service Outages and Maintenance,high,en
+Integration stopped working,"The api integration returns timeout errors. Logs are attached, please investigate.",Technical Support,high,en
+Planned maintenance question,None of our users can reach the platform since this morning. Please confirm whether this is a known outage. Thank you for your help.,Service Outages and Maintenance,medium,en
+App stürzt ab,Die Anwendung stürzt nach dem Update beim Start ab.,Billing and Payments,medium,de
+Exchange for a different size,"Hi team, The item arrived damaged in the box. Can I get a replacement instead? Best wishes.",Returns and Exchanges,low,en
+Exchange for a different size,The device does not fit my setup and i want to return it. How long does the exchange take? Kind regards.,Returns and Exchanges,medium,en
+Damaged product,"Good morning, I received a different model than i ordered. What is the return process?",Returns and Exchanges,low,en
+Sync not working,"Good morning, The api integration returns timeout errors. Please help me troubleshoot this.",Technical Support,high,en
+Question about my bill,"Good morning, My card payment was declined although the card is valid. Please correct the invoice. Kind regards.",Billing and Payments,low,en
+Integration stopped working,"Hi team, The desktop app crashes every time i open it. Please help me troubleshoot this. Best wishes.",Technical Support,medium,en
+Question before buying,"Dear support, We need to know if the product supports single sign-on before we buy. Could someone from sales contact me? Kind regards.",Sales and Pre-Sales,medium,en
+Request a product demo,"Good morning, Our school is interested in a volume licence. Could someone from sales contact me? Thanks.",Sales and Pre-Sales,medium,en
+Pricing for 50 users,"Good morning, Our school is interested in a volume licence. Could someone from sales contact me? Best wishes.",Sales and Pre-Sales,medium,en
+Login page shows an error,"Good morning, The api integration returns timeout errors. Is there a known bug in the latest version? Kind regards.",Technical Support,medium,en
+Exchange for a different size,The item arrived damaged in the box. Can I get a replacement instead? Thank you for your help.,Returns and Exchanges,medium,en
+Integration stopped working,"Dear support, The dashboard freezes when i apply a filter. Logs are attached, please investigate. Kind regards.",Technical Support,low,en
+Invoice shows wrong amount,"Hello, My card payment was declined although the card is valid. Please correct the invoice.",Billing and Payments,low,en
+Error when exporting data,"Good morning, Exporting a report fails with error code 500. Is there a known bug in the latest version?",Technical Support,low,en
+Exchange for a different size,The package was missing a part. Can I get a replacement instead? Best wishes.,Returns and Exchanges,high,en
+Unexpected subscription fee,The tax amount on my bill looks wrong. Please explain the extra fee on my statement. Best wishes.,Billing and Payments,medium,en
+Request a product demo,"Hello, I would like a demo for our managers. Could someone from sales contact me? Thank you for your help.",Sales and Pre-Sales,high,en
+Return request,The package was missing a part. Please send me a return label. Best wishes.,Returns and Exchanges,medium,en
+Discount for non-profits,"Dear support, I want to compare the business and enterprise plans. Can we schedule a call next week? Thank you for your help.",Sales and Pre-Sales,low,en
+App stürzt ab,Die Anwendung stürzt nach dem Update beim Start ab.,Billing and Payments,medium,de
+Unexpected subscription fee,"Dear support, My card payment was declined although the card is valid. I need an updated invoice for accounting. Kind regards.",Billing and Payments,low,en
+Discount for non-profits,I would like a demo for our managers. Could someone from sales contact me? Thank you for your help.,Sales and Pre-Sales,high,en
+Return request,"Hi team, I received a different model than i ordered. What is the return process? Thanks.",Returns and Exchanges,medium,en
+Charged twice this month,The tax amount on my bill looks wrong. Please correct the invoice.,Billing and Payments,low,en
+Unexpected subscription fee,"Hi team, The invoice total includes a fee i did not agree to. Please correct the invoice. Best wishes.",Billing and Payments,low,en
+Status page not updated,"Hello, None of our users can reach the platform since this morning. When will service be restored? Best wishes.",Service Outages and Maintenance,high,en
+App crashes on startup,The dashboard freezes when i apply a filter. Please help me troubleshoot this. Thank you for your help.,Technical Support,medium,en
+Enterprise plan details,Our school is interested in a volume licence. Please send a quote.,Sales and Pre-Sales,low,en
+Platform unavailable,"Hi team, None of our users can reach the platform since this morning. When will service be restored? Best wishes.",Service Outages and Maintenance,medium,en
+Outage affecting all users,"Good morning, The service has been unavailable for two hours. When will service be restored? Thanks.",Service Outages and Maintenance,low,en
+Status page not updated,"Hello, None of our users can reach the platform since this morning. Can the maintenance be moved?",Service Outages and Maintenance,high,en
+Exchange for a different size,The device does not fit my setup and i want to return it. How long does the exchange take? Thanks.,Returns and Exchanges,medium,en
+Wrong item delivered,"Hi team, I received a different model than i ordered. Can I get a replacement instead?",Returns and Exchanges,medium,en
+Unexpected subscription fee,"Good morning, I was charged twice for the same invoice. Please correct the invoice. Thank you for your help.",Billing and Payments,high,en
+Planned maintenance question,"Dear support, The maintenance window overlaps with our month-end close. When will service be restored? Thank you for your help.",Service Outages and Maintenance,medium,en
+Question before buying,"Good morning, Our school is interested in a volume licence. Could someone from sales contact me? Best wishes.",Sales and Pre-Sales,low,en
+Error when exporting data,"Hi team, Data stopped syncing between devices since the last update. Is there a known bug in the latest version?",Technical Support,medium,en
+Wrong item delivered,"Dear support, I received a different model than i ordered. How long does the exchange take? Best wishes.",Returns and Exchanges,medium,en
+Question before buying,"Good morning, Our school is interested in a volume licence. Do you offer an annual discount?",Sales and Pre-Sales,low,en
+Exchange for a different size,The package was missing a part. How long does the exchange take? Thank you for your help.,Returns and Exchanges,high,en
+Wrong item delivered,"Good morning, The device does not fit my setup and i want to return it. Can I get a replacement instead? Best wishes.",Returns and Exchanges,low,en
+Return request,"Hi team, The item arrived damaged in the box. What is the return process? Thanks.",Returns and Exchanges,low,en
+Unexpected subscription fee,"Hello, My card payment was declined although the card is valid. I need an updated invoice for accounting.",Billing and Payments,medium,en
+Exchange for a different size,"Dear support, The device does not fit my setup and i want to return it. Can I get a replacement instead? Thank you for your help.",Returns and Exchanges,high,en
+Wrong item delivered,"Hi team, The item arrived damaged in the box. Can I get a replacement instead?",Returns and Exchanges,medium,en
+Integration stopped working,"Hi team, Exporting a report fails with error code 500. I already reinstalled and cleared the cache. Kind regards.",Technical Support,medium,en
+Exchange for a different size,"Hi team, I would like to exchange the product for another colour. What is the return process? Thanks.",Returns and Exchanges,high,en
+Invoice shows wrong amount,"Good morning, The invoice total includes a fee i did not agree to. Can you reverse the duplicate charge? Thanks.",Billing and Payments,low,en
+Unexpected subscription fee,"Hello, The invoice total includes a fee i did not agree to. I need an updated invoice for accounting. Best wishes.",Billing and Payments,medium,en
+Damaged product,"Hello, The item arrived damaged in the box. How long does the exchange take? Best wishes.",Returns and Exchanges,high,en
+Unexpected subscription fee,"Hello, My card payment was declined although the card is valid. Can you reverse the duplicate charge? Thank you for your help.",Billing and Payments,low,en
+Question about my bill,"Hello, I was charged twice for the same invoice. I need an updated invoice for accounting. Kind regards.",Billing and Payments,low,en
+Question about my bill,"Good morning, I was billed after cancelling my subscription. Please correct the invoice. Thanks.",Billing and Payments,medium,en
+Job application status,I applied for a role last month and have not heard back. Could you check my application?,Human Resources,low,en
+Platform unavailable,The system went offline during peak hours. Can the maintenance be moved? Best wishes.,Service Outages and Maintenance,high,en
+Discount for non-profits,"Dear support, Our school is interested in a volume licence. Please send a quote. Thank you for your help.",Sales and Pre-Sales,medium,en
+Status page not updated,"Hello, All requests to the cloud service fail in our region. This is blocking our whole team. Best wishes.",Service Outages and Maintenance,high,en
+Platform unavailable,"Hi team, All requests to the cloud service fail in our region. Can the maintenance be moved? Kind regards.",Service Outages and Maintenance,low,en
+Error when exporting data,"Hello, Data stopped syncing between devices since the last update. Is there a known bug in the latest version? Thanks.",Technical Support,medium,en
+Charged twice this month,"Good morning, I was billed after cancelling my subscription. Please correct the invoice.",Billing and Payments,medium,en
+App stürzt ab,Die Anwendung stürzt nach dem Update beim Start ab.,Billing and Payments,medium,de
+Rechnung falsch,Meine Rechnung enthält eine doppelte Gebühr. Bitte korrigieren.,Billing and Payments,medium,de
+Error when exporting data,"Hi team, The dashboard freezes when i apply a filter. Is there a known bug in the latest version? Thank you for your help.",Technical Support,high,en
+Pricing for 50 users,"Hello, We need to know if the product supports single sign-on before we buy. Do you offer an annual discount? Thank you for your help.",Sales and Pre-Sales,high,en
+Unexpected subscription fee,The tax amount on my bill looks wrong. Can you reverse the duplicate charge?,Billing and Payments,medium,en
+Job application status,I applied for a role last month and have not heard back. Could you check my application? Best wishes.,Human Resources,low,en
+Sync not working,"Good morning, The api integration returns timeout errors. Please help me troubleshoot this. Best wishes.",Technical Support,low,en
+Charged twice this month,"Dear support, The invoice total includes a fee i did not agree to. I need an updated invoice for accounting. Thanks.",Billing and Payments,high,en
+Enterprise plan details,I want to compare the business and enterprise plans. Can we schedule a call next week?,Sales and Pre-Sales,low,en
+Unexpected subscription fee,"Hi team, I was billed after cancelling my subscription. Please explain the extra fee on my statement. Kind regards.",Billing and Payments,low,en
+Status page not updated,None of our users can reach the platform since this morning. Please confirm whether this is a known outage. Kind regards.,Service Outages and Maintenance,low,en
+Error when exporting data,"Dear support, The desktop app crashes every time i open it. Please help me troubleshoot this. Kind regards.",Technical Support,medium,en
+Error when exporting data,"Dear support, The dashboard freezes when i apply a filter. I already reinstalled and cleared the cache. Thank you for your help.",Technical Support,medium,en
+Discount for non-profits,"Hello, Our school is interested in a volume licence. Could someone from sales contact me? Best wishes.",Sales and Pre-Sales,low,en
+Invoice shows wrong amount,I was charged twice for the same invoice. I need an updated invoice for accounting. Thanks.,Billing and Payments,low,en
+Status page not updated,"Hello, The maintenance window overlaps with our month-end close. When will service be restored? Thank you for your help.",Service Outages and Maintenance,high,en
+Unexpected subscription fee,My card payment was declined although the card is valid. Please correct the invoice. Thank you for your help.,Billing and Payments,medium,en
+Platform unavailable,"Dear support, The system went offline during peak hours. Can the maintenance be moved? Thanks.",Service Outages and Maintenance,medium,en
+Return request,"Hi team, The item arrived damaged in the box. How long does the exchange take? Thank you for your help.",Returns and Exchanges,high,en
+Discount for non-profits,"Hello, I want to compare the business and enterprise plans. Can we schedule a call next week? Kind regards.",Sales and Pre-Sales,high,en
+Invoice shows wrong amount,"Good morning, My card payment was declined although the card is valid. Please explain the extra fee on my statement. Thanks.",Billing and Payments,low,en
+Sync not working,"Dear support, The desktop app crashes every time i open it. Logs are attached, please investigate. Best wishes.",Technical Support,high,en
+Planned maintenance question,"Good morning, None of our users can reach the platform since this morning. This is blocking our whole team.",Service Outages and Maintenance,low,en
+Pricing for 50 users,"Hi team, I would like a demo for our managers. Do you offer an annual discount? Best wishes.",Sales and Pre-Sales,low,en
+Platform unavailable,"Hello, The maintenance window overlaps with our month-end close. Can the maintenance be moved? Kind regards.",Service Outages and Maintenance,medium,en
+Payment failed,The tax amount on my bill looks wrong. Can you reverse the duplicate charge?,Billing and Payments,high,en
+Outage affecting all users,"Hello, None of our users can reach the platform since this morning. Can the maintenance be moved?",Service Outages and Maintenance,medium,en
+Question before buying,We are evaluating your product for a team of 50 people. Can we schedule a call next week? Kind regards.,Sales and Pre-Sales,low,en
+Integration stopped working,"Good morning, Exporting a report fails with error code 500. Logs are attached, please investigate. Thanks.",Technical Support,low,en
+Outage affecting all users,"Dear support, The service has been unavailable for two hours. This is blocking our whole team. Thanks.",Service Outages and Maintenance,high,en
+Platform unavailable,The maintenance window overlaps with our month-end close. This is blocking our whole team. Thanks.,Service Outages and Maintenance,low,en
+Service is down,The maintenance window overlaps with our month-end close. Please confirm whether this is a known outage. Thank you for your help.,Service Outages and Maintenance,high,en
+Question about my bill,"Good morning, The invoice total includes a fee i did not agree to. Can you reverse the duplicate charge? Kind regards.",Billing and Payments,high,en
+App stürzt ab,Die Anwendung stürzt nach dem Update beim Start ab.,Billing and Payments,medium,de
+Request a product demo,"Hello, I would like a demo for our managers. Do you offer an annual discount? Kind regards.",Sales and Pre-Sales,low,en
+Question before buying,"Hi team, Our school is interested in a volume licence. Do you offer an annual discount? Kind regards.",Sales and Pre-Sales,low,en
+Status page not updated,"Good morning, The service has been unavailable for two hours. Can the maintenance be moved? Kind regards.",Service Outages and Maintenance,high,en
+Job application status,"Hi team, I applied for a role last month and have not heard back. Could you check my application? Kind regards.",Human Resources,medium,en
+Invoice shows wrong amount,"Good morning, The invoice total includes a fee i did not agree to. Please correct the invoice. Kind regards.",Billing and Payments,low,en
+Damaged product,I would like to exchange the product for another colour. Can I get a replacement instead? Kind regards.,Returns and Exchanges,low,en
+Planned maintenance question,All requests to the cloud service fail in our region. This is blocking our whole team. Best wishes.,Service Outages and Maintenance,low,en
+Damaged product,"Good morning, The item arrived damaged in the box. What is the return process? Kind regards.",Returns and Exchanges,low,en
+Outage affecting all users,"Good morning, The system went offline during peak hours. This is blocking our whole team. Best wishes.",Service Outages and Maintenance,low,en
+Outage affecting all users,"Hello, The maintenance window overlaps with our month-end close. Please confirm whether this is a known outage. Best wishes.",Service Outages and Maintenance,low,en
+Question before buying,"Dear support, I would like a demo for our managers. Do you offer an annual discount?",Sales and Pre-Sales,medium,en
+Discount for non-profits,"Dear support, We need to know if the product supports single sign-on before we buy. Can we schedule a call next week? Thank you for your help.",Sales and Pre-Sales,high,en
+Login page shows an error,"Exporting a report fails with error code 500. Logs are attached, please investigate. Best wishes.",Technical Support,medium,en
+App crashes on startup,"Dear support, The api integration returns timeout errors. I already reinstalled and cleared the cache. Kind regards.",Technical Support,high,en
+Planned maintenance question,"Good morning, The maintenance window overlaps with our month-end close. Please confirm whether this is a known outage.",Service Outages and Maintenance,low,en
+Invoice shows wrong amount,"Hello, The tax amount on my bill looks wrong. I need an updated invoice for accounting. Thanks.",Billing and Payments,low,en
+Login page shows an error,"Hi team, Data stopped syncing between devices since the last update. Please help me troubleshoot this.",Technical Support,low,en
+Payment failed,"Good morning, My card payment was declined although the card is valid. I need an updated invoice for accounting. Kind regards.",Billing and Payments,medium,en
+Outage affecting all users,"Hi team, All requests to the cloud service fail in our region. Can the maintenance be moved? Best wishes.",Service Outages and Maintenance,medium,en
+Damaged product,"Hi team, The package was missing a part. What is the return process? Thank you for your help.",Returns and Exchanges,high,en
+App crashes on startup,"Dear support, The api integration returns timeout errors. Logs are attached, please investigate. Thanks.",Technical Support,high,en
+Sync not working,"Dear support, The desktop app crashes every time i open it. Please help me troubleshoot this. Thanks.",Technical Support,high,en
+Enterprise plan details,"Dear support, I would like a demo for our managers. Do you offer an annual discount? Kind regards.",Sales and Pre-Sales,high,en
+Damaged product,"Hi team, The package was missing a part. Can I get a replacement instead? Kind regards.",Returns and Exchanges,low,en
+Invoice shows wrong amount,"Dear support, I was billed after cancelling my subscription. Please correct the invoice. Thanks.",Billing and Payments,low,en
+Status page not updated,The system went offline during peak hours. Can the maintenance be moved? Kind regards.,Service Outages and Maintenance,low,en
+Pricing for 50 users,"Hi team, We need to know if the product supports single sign-on before we buy. Could someone from sales contact me? Kind regards.",Sales and Pre-Sales,low,en
+Outage affecting all users,"Hi team, None of our users can reach the platform since this morning. When will service be restored? Thanks.",Service Outages and Maintenance,low,en
+App crashes on startup,Exporting a report fails with error code 500. I already reinstalled and cleared the cache. Best wishes.,Technical Support,medium,en
+Login page shows an error,Data stopped syncing between devices since the last update. Please help me troubleshoot this. Best wishes.,Technical Support,low,en
+Unexpected subscription fee,"Good morning, I was charged twice for the same invoice. I need an updated invoice for accounting. Thank you for your help.",Billing and Payments,high,en
+Question before buying,"Hi team, Our school is interested in a volume licence. Please send a quote. Best wishes.",Sales and Pre-Sales,high,en
+Request a product demo,"Hi team, We need to know if the product supports single sign-on before we buy. Do you offer an annual discount? Thanks.",Sales and Pre-Sales,low,en
+Enterprise plan details,"Good morning, I want to compare the business and enterprise plans. Please send a quote. Thank you for your help.",Sales and Pre-Sales,medium,en
+Unexpected subscription fee,"Hi team, My card payment was declined although the card is valid. Can you reverse the duplicate charge?",Billing and Payments,high,en
+Discount for non-profits,"Hello, We are evaluating your product for a team of 50 people. Could someone from sales contact me? Thanks.",Sales and Pre-Sales,medium,en
+Exchange for a different size,"Dear support, I would like to exchange the product for another colour. How long does the exchange take? Best wishes.",Returns and Exchanges,low,en
+Discount for non-profits,"Hi team, We need to know if the product supports single sign-on before we buy. Do you offer an annual discount? Best wishes.",Sales and Pre-Sales,high,en
+Status page not updated,The maintenance window overlaps with our month-end close. This is blocking our whole team. Kind regards.,Service Outages and Maintenance,medium,en
+Invoice shows wrong amount,"Hello, I was charged twice for the same invoice. Please correct the invoice.",Billing and Payments,high,en
+Status page not updated,"Hello, The maintenance window overlaps with our month-end close. Please confirm whether this is a known outage. Best wishes.",Service Outages and Maintenance,high,en
+Wrong item delivered,"Dear support, I would like to exchange the product for another colour. Please send me a return label.",Returns and Exchanges,medium,en
+Planned maintenance question,"Hi team, None of our users can reach the platform since this morning. Can the maintenance be moved? Best wishes.",Service Outages and Maintenance,medium,en
+Return request,The device does not fit my setup and i want to return it. Please send me a return label. Kind regards.,Returns and Exchanges,medium,en
+Question about my bill,I was billed after cancelling my subscription. Can you reverse the duplicate charge? Thank you for your help.,Billing and Payments,high,en
+Question before buying,"Hello, I want to compare the business and enterprise plans. Do you offer an annual discount? Kind regards.",Sales and Pre-Sales,low,en
+Outage affecting all users,None of our users can reach the platform since this morning. When will service be restored? Thanks.,Service Outages and Maintenance,high,en
+Outage affecting all users,"Dear support, None of our users can reach the platform since this morning. When will service be restored? Thank you for your help.",Service Outages and Maintenance,high,en
+Planned maintenance question,"Good morning, The system went offline during peak hours. When will service be restored? Best wishes.",Service Outages and Maintenance,high,en
+Question before buying,"Hi team, Our school is interested in a volume licence. Could someone from sales contact me? Thanks.",Sales and Pre-Sales,high,en
+Question about my bill,"Dear support, The invoice total includes a fee i did not agree to. Can you reverse the duplicate charge? Kind regards.",Billing and Payments,high,en
+Question about my bill,My card payment was declined although the card is valid. I need an updated invoice for accounting. Thank you for your help.,Billing and Payments,medium,en
+Return request,"Hi team, I would like to exchange the product for another colour. How long does the exchange take? Thanks.",Returns and Exchanges,medium,en
+Job application status,"Hello, I applied for a role last month and have not heard back. Could you check my application? Kind regards.",Human Resources,high,en
+Job application status,"Hi team, I applied for a role last month and have not heard back. Could you check my application? Best wishes.",Human Resources,high,en
+Error when exporting data,"Hi team, The api integration returns timeout errors. Is there a known bug in the latest version? Best wishes.",Technical Support,high,en
+Service is down,The service has been unavailable for two hours. Can the maintenance be moved?,Service Outages and Maintenance,high,en
+Charged twice this month,"Hi team, The invoice total includes a fee i did not agree to. I need an updated invoice for accounting. Thank you for your help.",Billing and Payments,low,en
+Error when exporting data,Data stopped syncing between devices since the last update. I already reinstalled and cleared the cache. Thank you for your help.,Technical Support,medium,en
+Integration stopped working,"Dear support, The desktop app crashes every time i open it. I already reinstalled and cleared the cache. Thanks.",Technical Support,high,en
+Charged twice this month,"Dear support, The invoice total includes a fee i did not agree to. Please correct the invoice. Best wishes.",Billing and Payments,low,en
+Sync not working,"Hello, The desktop app crashes every time i open it. Logs are attached, please investigate. Best wishes.",Technical Support,low,en
+Pricing for 50 users,"Dear support, We are evaluating your product for a team of 50 people. Can we schedule a call next week?",Sales and Pre-Sales,medium,en
+Invoice shows wrong amount,"Hello, I was billed after cancelling my subscription. Please explain the extra fee on my statement.",Billing and Payments,low,en
+Sync not working,"Hello, Exporting a report fails with error code 500. Please help me troubleshoot this. Thanks.",Technical Support,low,en
+Login page shows an error,"Good morning, The api integration returns timeout errors. Logs are attached, please investigate. Thank you for your help.",Technical Support,low,en
+Status page not updated,"Dear support, All requests to the cloud service fail in our region. Can the maintenance be moved? Thank you for your help.",Service Outages and Maintenance,high,en
+Error when exporting data,"Good morning, The dashboard freezes when i apply a filter. Is there a known bug in the latest version?",Technical Support,high,en
+Wrong item delivered,The device does not fit my setup and i want to return it. What is the return process? Kind regards.,Returns and Exchanges,low,en
+Discount for non-profits,"Good morning, I would like a demo for our managers. Can we schedule a call next week? Best wishes.",Sales and Pre-Sales,high,en
+Damaged product,"Dear support, I would like to exchange the product for another colour. Can I get a replacement instead? Best wishes.",Returns and Exchanges,low,en
+Payment failed,"Hi team, My card payment was declined although the card is valid. Please correct the invoice. Kind regards.",Billing and Payments,low,en
+How do I send this back,"Dear support, The item arrived damaged in the box. What is the return process? Thanks.",Returns and Exchanges,high,en
+Service is down,"Hello, The service has been unavailable for two hours. Please confirm whether this is a known outage. Thanks.",Service Outages and Maintenance,high,en
+Damaged product,"Dear support, The package was missing a part. Can I get a replacement instead? Thank you for your help.",Returns and Exchanges,low,en
+Wrong item delivered,"Hello, I would like to exchange the product for another colour. Please send me a return label. Thanks.",Returns and Exchanges,low,en
+Pricing for 50 users,"Hello, We need to know if the product supports single sign-on before we buy. Please send a quote. Thanks.",Sales and Pre-Sales,medium,en
+Unexpected subscription fee,The invoice total includes a fee i did not agree to. Can you reverse the duplicate charge?,Billing and Payments,low,en
+Discount for non-profits,"Hi team, We need to know if the product supports single sign-on before we buy. Can we schedule a call next week? Best wishes.",Sales and Pre-Sales,medium,en
+Wrong item delivered,"Hello, I received a different model than i ordered. Please send me a return label.",Returns and Exchanges,medium,en
+Error when exporting data,"Good morning, Data stopped syncing between devices since the last update. I already reinstalled and cleared the cache. Thank you for your help.",Technical Support,high,en
+Invoice shows wrong amount,"Hello, The tax amount on my bill looks wrong. I need an updated invoice for accounting. Thanks.",Billing and Payments,low,en
+Return request,"Good morning, The item arrived damaged in the box. What is the return process? Thanks.",Returns and Exchanges,medium,en
+Error when exporting data,"Hello, Data stopped syncing between devices since the last update. I already reinstalled and cleared the cache.",Technical Support,low,en
+Question about my bill,My card payment was declined although the card is valid. Please explain the extra fee on my statement.,Billing and Payments,low,en
+Payment failed,"Hi team, The tax amount on my bill looks wrong. Can you reverse the duplicate charge? Thanks.",Billing and Payments,high,en
+Discount for non-profits,"Hello, We are evaluating your product for a team of 50 people. Can we schedule a call next week? Kind regards.",Sales and Pre-Sales,medium,en
+Request a product demo,"Good morning, We are evaluating your product for a team of 50 people. Can we schedule a call next week? Kind regards.",Sales and Pre-Sales,high,en
+Sync not working,"Hello, The api integration returns timeout errors. Is there a known bug in the latest version?",Technical Support,low,en
+Question about my bill,"Dear support, My card payment was declined although the card is valid. Please correct the invoice. Kind regards.",Billing and Payments,high,en
+Service is down,"Good morning, All requests to the cloud service fail in our region. When will service be restored? Kind regards.",Service Outages and Maintenance,medium,en
+Platform unavailable,"Hello, All requests to the cloud service fail in our region. When will service be restored? Best wishes.",Service Outages and Maintenance,medium,en
+Invoice shows wrong amount,"Hello, My card payment was declined although the card is valid. Please correct the invoice. Thanks.",Billing and Payments,high,en
+Return request,"Good morning, I received a different model than i ordered. What is the return process? Thank you for your help.",Returns and Exchanges,medium,en
+Service is down,"Hi team, All requests to the cloud service fail in our region. Can the maintenance be moved?",Service Outages and Maintenance,low,en
+Outage affecting all users,"Hello, The maintenance window overlaps with our month-end close. Please confirm whether this is a known outage. Thank you for your help.",Service Outages and Maintenance,low,en
+Sync not working,"Good morning, The desktop app crashes every time i open it. Is there a known bug in the latest version? Thank you for your help.",Technical Support,high,en
+App crashes on startup,"Good morning, The api integration returns timeout errors. I already reinstalled and cleared the cache. Kind regards.",Technical Support,medium,en
+Sync not working,"Dear support, The api integration returns timeout errors. Is there a known bug in the latest version? Kind regards.",Technical Support,medium,en
+Service is down,All requests to the cloud service fail in our region. Can the maintenance be moved? Thank you for your help.,Service Outages and Maintenance,high,en
+Login page shows an error,"Hi team, The dashboard freezes when i apply a filter. Please help me troubleshoot this. Kind regards.",Technical Support,low,en
+Enterprise plan details,We need to know if the product supports single sign-on before we buy. Please send a quote. Kind regards.,Sales and Pre-Sales,high,en
+Sync not working,"Hello, The api integration returns timeout errors. I already reinstalled and cleared the cache. Thank you for your help.",Technical Support,high,en
+Damaged product,"Hi team, I would like to exchange the product for another colour. How long does the exchange take? Thanks.",Returns and Exchanges,high,en
+Discount for non-profits,"Dear support, Our school is interested in a volume licence. Could someone from sales contact me?",Sales and Pre-Sales,low,en
+Question about my bill,"Good morning, My card payment was declined although the card is valid. Please correct the invoice. Best wishes.",Billing and Payments,medium,en
+Error when exporting data,"Dear support, The desktop app crashes every time i open it. I already reinstalled and cleared the cache. Thank you for your help.",Technical Support,low,en
+Rechnung falsch,Meine Rechnung enthält eine doppelte Gebühr. Bitte korrigieren.,Billing and Payments,medium,de
+Exchange for a different size,"Hi team, The item arrived damaged in the box. Can I get a replacement instead? Thank you for your help.",Returns and Exchanges,medium,en
+Sync not working,"Good morning, The dashboard freezes when i apply a filter. Logs are attached, please investigate. Best wishes.",Technical Support,medium,en
+Charged twice this month,"Hello, The invoice total includes a fee i did not agree to. Can you reverse the duplicate charge? Kind regards.",Billing and Payments,low,en
+Charged twice this month,"Hi team, The tax amount on my bill looks wrong. Can you reverse the duplicate charge? Best wishes.",Billing and Payments,medium,en
+Return request,"Hi team, The item arrived damaged in the box. Please send me a return label. Thank you for your help.",Returns and Exchanges,medium,en
+Service is down,"Dear support, The maintenance window overlaps with our month-end close. When will service be restored? Best wishes.",Service Outages and Maintenance,medium,en
+Service is down,"Good morning, The service has been unavailable for two hours. This is blocking our whole team. Best wishes.",Service Outages and Maintenance,high,en
+Question about my bill,"Good morning, I was charged twice for the same invoice. Please correct the invoice. Best wishes.",Billing and Payments,medium,en
+Discount for non-profits,"Hello, We are evaluating your product for a team of 50 people. Could someone from sales contact me? Thanks.",Sales and Pre-Sales,low,en
+Pricing for 50 users,"Good morning, I want to compare the business and enterprise plans. Please send a quote. Thanks.",Sales and Pre-Sales,low,en
+Damaged product,I received a different model than i ordered. Please send me a return label. Kind regards.,Returns and Exchanges,high,en
+Outage affecting all users,The service has been unavailable for two hours. Please confirm whether this is a known outage. Thanks.,Service Outages and Maintenance,medium,en
+Rechnung falsch,Meine Rechnung enthält eine doppelte Gebühr. Bitte korrigieren.,Billing and Payments,medium,de
+Question about my bill,"Hello, The tax amount on my bill looks wrong. I need an updated invoice for accounting. Best wishes.",Billing and Payments,medium,en
+Payment failed,"Hello, I was billed after cancelling my subscription. Please explain the extra fee on my statement. Thank you for your help.",Billing and Payments,high,en
+Invoice shows wrong amount,"Hi team, The tax amount on my bill looks wrong. Can you reverse the duplicate charge? Thank you for your help.",Billing and Payments,medium,en
+Return request,"Good morning, I received a different model than i ordered. What is the return process? Thanks.",Returns and Exchanges,medium,en
+Login page shows an error,"Hello, Data stopped syncing between devices since the last update. I already reinstalled and cleared the cache. Kind regards.",Technical Support,high,en
+Login page shows an error,"Hi team, Exporting a report fails with error code 500. Please help me troubleshoot this. Best wishes.",Technical Support,low,en
+Wrong item delivered,"Good morning, The package was missing a part. How long does the exchange take? Kind regards.",Returns and Exchanges,medium,en
+Question about my bill,"Dear support, The invoice total includes a fee i did not agree to. Can you reverse the duplicate charge? Best wishes.",Billing and Payments,medium,en
+Login page shows an error,"Dear support, The dashboard freezes when i apply a filter. Logs are attached, please investigate. Thanks.",Technical Support,medium,en
+Unexpected subscription fee,"Hello, My card payment was declined although the card is valid. Please correct the invoice. Thank you for your help.",Billing and Payments,medium,en
+Outage affecting all users,"Dear support, All requests to the cloud service fail in our region. Please confirm whether this is a known outage. Best wishes.",Service Outages and Maintenance,high,en
+Platform unavailable,"Dear support, The maintenance window overlaps with our month-end close. This is blocking our whole team.",Service Outages and Maintenance,low,en
+Question before buying,"Dear support, We are evaluating your product for a team of 50 people. Do you offer an annual discount?",Sales and Pre-Sales,medium,en
+Invoice shows wrong amount,"Hello, I was billed after cancelling my subscription. Can you reverse the duplicate charge? Best wishes.",Billing and Payments,low,en
+Question before buying,"Hi team, We need to know if the product supports single sign-on before we buy. Do you offer an annual discount? Best wishes.",Sales and Pre-Sales,medium,en
+App stürzt ab,Die Anwendung stürzt nach dem Update beim Start ab.,Billing and Payments,medium,de
+Sync not working,"The dashboard freezes when i apply a filter. Logs are attached, please investigate. Thanks.",Technical Support,low,en
+Login page shows an error,"Dear support, The api integration returns timeout errors. I already reinstalled and cleared the cache.",Technical Support,medium,en
+Planned maintenance question,"Hi team, All requests to the cloud service fail in our region. This is blocking our whole team.",Service Outages and Maintenance,high,en
+Platform unavailable,"Good morning, All requests to the cloud service fail in our region. This is blocking our whole team. Thank you for your help.",Service Outages and Maintenance,medium,en
+Question before buying,"Hi team, Our school is interested in a volume licence. Could someone from sales contact me?",Sales and Pre-Sales,low,en
+Outage affecting all users,"Dear support, The system went offline during peak hours. Please confirm whether this is a known outage. Best wishes.",Service Outages and Maintenance,low,en
+Sync not working,Exporting a report fails with error code 500. Is there a known bug in the latest version? Thank you for your help.,Technical Support,high,en
+Charged twice this month,"Good morning, My card payment was declined although the card is valid. I need an updated invoice for accounting. Thank you for your help.",Billing and Payments,medium,en
+Charged twice this month,"Dear support, The invoice total includes a fee i did not agree to. Can you reverse the duplicate charge? Thanks.",Billing and Payments,high,en
+Invoice shows wrong amount,"Dear support, My card payment was declined although the card is valid. Can you reverse the duplicate charge? Kind regards.",Billing and Payments,low,en
+Status page not updated,"Hello, The service has been unavailable for two hours. Please confirm whether this is a known outage. Best wishes.",Service Outages and Maintenance,medium,en
+Enterprise plan details,"Hello, Our school is interested in a volume licence. Could someone from sales contact me? Thank you for your help.",Sales and Pre-Sales,low,en
+How do I send this back,"Dear support, The device does not fit my setup and i want to return it. How long does the exchange take? Best wishes.",Returns and Exchanges,low,en

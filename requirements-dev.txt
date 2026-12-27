@@ -1,0 +1,9 @@
+-r requirements.txt
+pytest>=8
+# SageMaker Python SDK v2 on purpose: v3 moved the pipeline imports used in ml/pipeline.py
+sagemaker==2.*
+moto[s3,sts]>=5      # mocks AWS so the pipeline definition can be built in tests
+cfn-lint>=1          # checks infra/*.yaml
+faker>=25            # fabricated names for scripts/inject_pii.py
+# For scripts/prepare_data.py only:  pip install datasets
+# Optional extra PII layer:  pip install presidio-analyzer && python -m spacy download en_core_web_lg

@@ -1,0 +1,16 @@
+# Secrets and local settings: never commit
+.env
+.env.bak
+*.pem
+credentials*
+
+# Generated
+build/
+data/raw/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.joblib
+*.tar.gz

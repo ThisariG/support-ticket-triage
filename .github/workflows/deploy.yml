@@ -1,0 +1,55 @@
+name: Deploy approved model
+
+# Separate from training. Deploys only a model version a human has Approved in
+# the SageMaker Model Registry. Rollback = run again with the previous ARN.
+on:
+  workflow_dispatch:
+    inputs:
+      model_package_arn:
+        description: "Approved model package ARN (leave blank for the newest approved version)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production   # optional: add yourself as a required reviewer in repo settings
+    timeout-minutes: 45
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      SM_EXECUTION_ROLE_ARN: ${{ vars.SM_EXECUTION_ROLE_ARN }}
+      MODEL_PACKAGE_GROUP: ${{ vars.MODEL_PACKAGE_GROUP }}
+      ENDPOINT_NAME: ${{ vars.ENDPOINT_NAME }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install boto3
+      - name: Assume the GitHub Actions role (OIDC, no stored keys)
+        uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Show the OIDC subject GitHub sent (only runs if a step above failed)
+        if: failure()
+        run: |
+          # Prints only the sub claim, never the token. Compare it with the trust policy in infra/base.yaml.
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" \
+          | python3 -c "import sys,json,base64; t=json.load(sys.stdin)['value'].split('.')[1]; t+='='*(-len(t)%4); print('sub =', json.loads(base64.urlsafe_b64decode(t))['sub'])"
+      - name: Deploy, then smoke-test the live model version
+        env:
+          MODEL_PACKAGE_ARN: ${{ inputs.model_package_arn }}
+        run: python scripts/deploy.py

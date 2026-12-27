@@ -1,0 +1,67 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Bedrock guardrail for the ticket briefing step. Second line of defence after
+  the app's own PII redaction and output checks (app/pii.py, app/safety.py).
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: ticket-triage
+
+Resources:
+  Guardrail:
+    Type: AWS::Bedrock::Guardrail
+    Properties:
+      Name: !Sub "${ProjectName}-guardrail"
+      Description: Screens ticket text going to the model and briefs coming back
+      BlockedInputMessaging: This ticket could not be summarised automatically.
+      BlockedOutputsMessaging: The automatic summary was withheld by the content policy.
+      ContentPolicyConfig:
+        FiltersConfig:
+          - {Type: HATE, InputStrength: HIGH, OutputStrength: HIGH}
+          - {Type: INSULTS, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: SEXUAL, InputStrength: HIGH, OutputStrength: HIGH}
+          - {Type: VIOLENCE, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: MISCONDUCT, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: PROMPT_ATTACK, InputStrength: HIGH, OutputStrength: NONE}
+      SensitiveInformationPolicyConfig:
+        PiiEntitiesConfig:
+          - {Type: CREDIT_DEBIT_CARD_NUMBER, Action: BLOCK}
+          - {Type: PASSWORD, Action: BLOCK}
+          - {Type: AWS_ACCESS_KEY, Action: BLOCK}
+          - {Type: AWS_SECRET_KEY, Action: BLOCK}
+          - {Type: EMAIL, Action: ANONYMIZE}
+          - {Type: PHONE, Action: ANONYMIZE}
+          - {Type: NAME, Action: ANONYMIZE}
+          - {Type: IP_ADDRESS, Action: ANONYMIZE}
+          - {Type: ADDRESS, Action: ANONYMIZE}
+        RegexesConfig:
+          - Name: customer-account-id
+            Description: Account and customer IDs such as ACC-0048213 or CUST77812
+            Pattern: "\\b(?:ACC|ACCT|CUST|CID)[-_#]?\\d{4,}\\b"
+            Action: ANONYMIZE
+      TopicPolicyConfig:
+        TopicsConfig:
+          - Name: refund-or-compensation-promises
+            Type: DENY
+            Definition: Promising or guaranteeing a refund, credit, compensation or delivery date to a customer.
+            Examples:
+              - We will refund you in full.
+              - You are guaranteed compensation for the outage.
+            InputEnabled: false
+            OutputEnabled: true
+      WordPolicyConfig:
+        ManagedWordListsConfig:
+          - Type: PROFANITY
+
+  GuardrailVersion:
+    Type: AWS::Bedrock::GuardrailVersion
+    Properties:
+      GuardrailIdentifier: !GetAtt Guardrail.GuardrailId
+      Description: Version used by the app (update the stack to publish a new one)
+
+Outputs:
+  GuardrailId:
+    Value: !GetAtt Guardrail.GuardrailId
+  GuardrailVersion:
+    Value: !GetAtt GuardrailVersion.Version

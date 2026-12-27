@@ -1,0 +1,116 @@
+"""The ticket workflow: validate -> redact -> route (ML) -> brief (FM) -> result.
+
+    python -m app.triage tests/fixtures/tickets_with_pii.json --classifier local --llm fake:ok
+    python -m app.triage tests/fixtures/tickets_with_pii.json --classifier endpoint --llm bedrock
+    python -m app.triage tests/fixtures/tickets_with_pii.json --classifier fake:down --llm fake:timeout
+
+--classifier: endpoint | local | fake:ok | fake:low_confidence | fake:down
+--llm:        bedrock | fake:ok | fake:bad_json | fake:bad_then_ok | fake:unsafe |
+              fake:timeout | fake:throttled | fake:guardrail
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from app import pii
+from app.briefing import Briefer, CircuitBreaker
+from app.classifier import ClassifierError, EndpointClassifier, LocalClassifier
+from app.config import Settings
+from app.fakes import FakeClassifier, FakeLLM
+from app.llm import BedrockLLM
+from app.schemas import TicketIn
+
+
+class TriageService:
+    def __init__(self, classifier, briefer: Briefer, confidence_threshold: float = 0.6):
+        self.classifier = classifier
+        self.briefer = briefer
+        self.confidence_threshold = confidence_threshold
+
+    def handle(self, raw_ticket: dict) -> dict:
+        try:
+            ticket = TicketIn.model_validate(raw_ticket)
+        except ValidationError as error:
+            return {"ticket_id": str(raw_ticket.get("ticket_id", "unknown")), "status": "rejected_input",
+                    "errors": [e["msg"] for e in error.errors()]}
+
+        # Redact once, first. Everything downstream (our endpoint included) sees placeholders only.
+        redaction = pii.redact((ticket.subject + "\n" + ticket.body).strip())
+
+        try:
+            prediction = self.classifier.predict(redaction.text)
+            confident = prediction["confidence"] >= self.confidence_threshold
+            route = {
+                "queue": prediction["queue"],
+                "confidence": prediction["confidence"],
+                "model_version": prediction.get("model_version"),
+                "decision": "auto_route" if confident else "manual_review",
+                "reason": None if confident else "confidence below %.2f" % self.confidence_threshold,
+            }
+        except ClassifierError as error:
+            route = {"queue": None, "confidence": None, "model_version": None,
+                     "decision": "manual_review", "reason": "classifier unavailable: %s" % error}
+
+        result = self.briefer.brief(redaction, route["queue"] or "not yet routed")
+        return {
+            "ticket_id": ticket.ticket_id,
+            "status": "processed",
+            "route": route,
+            "brief_status": result.status,
+            "brief_fallback_reason": result.reason,
+            "brief": result.brief,
+            "pii_redacted": result.redacted_counts,
+            "breaker_state": self.briefer.breaker.state,
+        }
+
+
+def build_service(classifier_opt: str, llm_opt: str, settings: Settings) -> TriageService:
+    if classifier_opt == "endpoint":
+        classifier = EndpointClassifier(settings.endpoint_name, settings.region)
+    elif classifier_opt == "local":
+        classifier = LocalClassifier(settings.local_model_dir)
+    elif classifier_opt.startswith("fake:"):
+        classifier = FakeClassifier(classifier_opt.split(":", 1)[1])
+    else:
+        raise SystemExit("unknown --classifier %r" % classifier_opt)
+
+    if llm_opt == "bedrock":
+        if not settings.bedrock_model_id:
+            raise SystemExit("Set BEDROCK_MODEL_ID (see .env.example)")
+        if not settings.guardrail_id:
+            print("WARNING: no BEDROCK_GUARDRAIL_ID set; running without the Bedrock guardrail", file=sys.stderr)
+        llm = BedrockLLM(settings.bedrock_model_id, settings.region, settings.guardrail_id,
+                         settings.guardrail_version, settings.llm_timeout_seconds)
+    elif llm_opt.startswith("fake:"):
+        llm = FakeLLM(llm_opt.split(":", 1)[1])
+    else:
+        raise SystemExit("unknown --llm %r" % llm_opt)
+    return TriageService(classifier, Briefer(llm, CircuitBreaker()), settings.confidence_threshold)
+
+
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("tickets", help="JSON file with one ticket or a list of tickets")
+    parser.add_argument("--classifier", default="local")
+    parser.add_argument("--llm", default="fake:ok")
+    parser.add_argument("--show-redacted", action="store_true", help="also print the text sent onwards")
+    args = parser.parse_args(argv)
+
+    data = json.loads(Path(args.tickets).read_text(encoding="utf-8"))
+    tickets = data if isinstance(data, list) else [data]
+    service = build_service(args.classifier, args.llm, Settings.from_env())
+    for raw in tickets:
+        output = service.handle(raw)
+        if args.show_redacted and "body" in raw:
+            output["redacted_text_sent"] = pii.redact((raw.get("subject", "") + "\n" + raw["body"]).strip()).text
+        print(json.dumps(output, indent=2))
+
+
+if __name__ == "__main__":
+    main()
