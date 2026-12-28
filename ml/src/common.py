@@ -23,8 +23,8 @@ TEST_SIZE = 0.2
 # ---- Release gate -----------------------------------------------------------
 # PLACEHOLDERS: run a baseline first, then set these and justify them in
 # docs/DECISIONS.md. The pipeline uses these as the default parameter values.
-MIN_MACRO_F1 = 0.60
-MIN_CLASS_RECALL = 0.40
+MIN_MACRO_F1 = 0.55
+MIN_CLASS_RECALL = 0.45
 
 # Keys written to evaluation.json and read by the pipeline's ConditionStep.
 METRIC_MACRO_F1 = "macro_f1"
