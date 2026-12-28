@@ -33,6 +33,11 @@ class DeployError(Exception):
     pass
 
 
+def group_name(value: str) -> str:
+    """Accept a model package group's name or its ARN (CloudFormation's Ref returns the ARN)."""
+    return value.rsplit("/", 1)[-1] if value.startswith("arn:") else value
+
+
 def choose_package(sm, group: str, arn: str | None) -> dict:
     if not arn:
         approved = sm.list_model_packages(
@@ -104,6 +109,7 @@ def main() -> None:
     args = parser.parse_args()
     if not args.execution_role_arn:
         parser.error("set --execution-role-arn or SM_EXECUTION_ROLE_ARN")
+    args.group = group_name(args.group)
 
     sm = boto3.client("sagemaker", region_name=args.region)
     s3 = boto3.client("s3", region_name=args.region)

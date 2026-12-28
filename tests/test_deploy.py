@@ -35,3 +35,10 @@ def test_other_packages_are_blocked(kwargs):
 def test_resource_names_fit_sagemaker_limit():
     name = deploy.resource_name("a" * 70, 12)
     assert len(name) <= 63
+
+
+def test_group_can_be_given_as_name_or_arn():
+    arn = "arn:aws:sagemaker:ap-south-1:111122223333:model-package-group/ticket-triage-models"
+    assert deploy.group_name(arn) == GROUP
+    assert deploy.group_name(GROUP) == GROUP
+    deploy.check_deployable(package(), deploy.group_name(arn))

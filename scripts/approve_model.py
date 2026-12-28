@@ -17,6 +17,11 @@ import os
 import boto3
 
 
+def group_name(value: str) -> str:
+    """Accept a model package group's name or its ARN (CloudFormation's Ref returns the ARN)."""
+    return value.rsplit("/", 1)[-1] if value.startswith("arn:") else value
+
+
 def read_evaluation(s3, package: dict) -> dict:
     uri = package.get("ModelMetrics", {}).get("ModelQuality", {}).get("Statistics", {}).get("S3Uri")
     if not uri:
@@ -33,6 +38,7 @@ def main() -> None:
     parser.add_argument("--group", default=os.environ.get("MODEL_PACKAGE_GROUP", "ticket-triage-models"))
     parser.add_argument("--region", default=os.environ.get("AWS_REGION", "us-east-1"))
     args = parser.parse_args()
+    args.group = group_name(args.group)
 
     sm = boto3.client("sagemaker", region_name=args.region)
     s3 = boto3.client("s3", region_name=args.region)

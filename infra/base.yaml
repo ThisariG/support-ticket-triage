@@ -188,6 +188,7 @@ Outputs:
   SageMakerExecutionRoleArn:
     Value: !GetAtt SageMakerExecutionRole.Arn
   ModelPackageGroupName:
-    Value: !Ref ModelPackageGroup
+    # Ref on this resource returns the ARN; the scripts and GitHub variable expect the plain name.
+    Value: !Sub "${ProjectName}-models"
   GitHubActionsRoleArn:
     Value: !GetAtt GitHubActionsRole.Arn
