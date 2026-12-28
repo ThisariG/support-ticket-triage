@@ -7,6 +7,10 @@ data/model folders as SM_* environment variables. Locally:
 
 `--model-type dummy` trains a deliberately useless model. It exists so you can
 show the release gate rejecting a bad candidate, locally and in the cloud.
+
+`--package-dir` also writes model.tar.gz (the format SageMaker registers and
+serves). The pipeline uses it when training runs as a processing job, because
+only training jobs create that archive automatically.
 """
 
 from __future__ import annotations
@@ -14,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import tarfile
 
 import joblib
 import pandas as pd
@@ -39,9 +44,29 @@ def build_model(model_type: str) -> Pipeline:
     ])
 
 
+PROCESSING_CONFIG = "/opt/ml/config/processingjobconfig.json"
+
+
 def job_name() -> str:
+    """Name of the SageMaker job this runs in (training or processing), else 'local'."""
     env = json.loads(os.environ.get("SM_TRAINING_ENV", "{}") or "{}")
-    return env.get("job_name", "local")
+    if env.get("job_name"):
+        return env["job_name"]
+    try:
+        with open(PROCESSING_CONFIG) as f:
+            return json.load(f).get("ProcessingJobName", "local")
+    except (OSError, ValueError):
+        return "local"
+
+
+def package(model_dir: str, package_dir: str) -> str:
+    """Write model_dir's files to package_dir/model.tar.gz, at the archive root."""
+    os.makedirs(package_dir, exist_ok=True)
+    target = os.path.join(package_dir, "model.tar.gz")
+    with tarfile.open(target, "w:gz") as archive:
+        for name in sorted(os.listdir(model_dir)):
+            archive.add(os.path.join(model_dir, name), arcname=name)
+    return target
 
 
 def main(argv=None):
@@ -50,6 +75,7 @@ def main(argv=None):
     parser.add_argument("--model-type", default="logreg")
     parser.add_argument("--train", default=os.environ.get("SM_CHANNEL_TRAIN", "build/data/train"))
     parser.add_argument("--model-dir", default=os.environ.get("SM_MODEL_DIR", "build/model"))
+    parser.add_argument("--package-dir", help="also write model.tar.gz here (processing-job training)")
     args = parser.parse_args(argv)
 
     df = pd.read_csv(os.path.join(args.train, "train.csv"))
@@ -65,6 +91,8 @@ def main(argv=None):
         f.write("\n".join(str(c) for c in model.classes_) + "\n")
     print("Trained %s model %s on %d rows; queues: %s"
           % (args.model_type, version, len(df), list(model.classes_)))
+    if args.package_dir:
+        print("Packaged", package(args.model_dir, args.package_dir))
 
 
 if __name__ == "__main__":

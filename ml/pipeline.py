@@ -8,6 +8,7 @@ is registered.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -34,11 +35,25 @@ sys.path.insert(0, str(SRC))
 import common  # noqa: E402  (shared metric names and default thresholds)
 
 SKLEARN_VERSION = "1.2-1"      # built-in container; ml/src must stay Python 3.8 compatible
-INSTANCE_TYPE = "ml.m5.xlarge"  # covered by the SageMaker free trial for training
+
+# New accounts can start with a quota of 0 for some instance types (Service Quotas ->
+# Amazon SageMaker -> "... for processing job usage" / "... for training job usage").
+PROCESSING_INSTANCE_TYPE = "ml.t3.large"   # account quota for processing jobs: 4
+TRAINING_INSTANCE_TYPE = "ml.m5.xlarge"    # free-trial type; needs "training job usage" quota
+
+# How the TrainModel step runs:
+#   "processing" - train.py runs as a processing job and packs model.tar.gz itself.
+#                  Works with processing quota only (the account's training quota is 0).
+#   "training"   - a standard SageMaker training job. Switch to this once the
+#                  "ml.m5.xlarge for training job usage" quota is approved.
+# Can be overridden for one run with the TRAIN_WITH environment variable.
+TRAIN_WITH = os.environ.get("TRAIN_WITH", "processing")
 
 
 def get_pipeline(*, region: str, role_arn: str, bucket: str, model_package_group: str,
-                 pipeline_name: str = "ticket-triage-pipeline") -> Pipeline:
+                 pipeline_name: str = "ticket-triage-pipeline", train_with: str = TRAIN_WITH) -> Pipeline:
+    if train_with not in ("processing", "training"):
+        raise ValueError("train_with must be 'processing' or 'training', not %r" % train_with)
     session = PipelineSession(boto_session=boto3.Session(region_name=region), default_bucket=bucket)
 
     input_data = ParameterString("InputDataUrl", default_value="s3://%s/data/raw/" % bucket)
@@ -50,7 +65,7 @@ def get_pipeline(*, region: str, role_arn: str, bucket: str, model_package_group
     def processor(job: str) -> FrameworkProcessor:
         return FrameworkProcessor(
             estimator_cls=SKLearn, framework_version=SKLEARN_VERSION, py_version="py3",
-            role=role_arn, instance_type=INSTANCE_TYPE, instance_count=1,
+            role=role_arn, instance_type=PROCESSING_INSTANCE_TYPE, instance_count=1,
             base_job_name="ticket-triage-" + job, sagemaker_session=session,
         )
 
@@ -67,20 +82,36 @@ def get_pipeline(*, region: str, role_arn: str, bucket: str, model_package_group
     step_split = ProcessingStep(name="SplitData", step_args=split_args)
     outputs = step_split.properties.ProcessingOutputConfig.Outputs
 
-    # 2. Train
-    estimator = SKLearn(
-        entry_point="train.py", source_dir=str(SRC), framework_version=SKLEARN_VERSION,
-        py_version="py3", role=role_arn, instance_type=INSTANCE_TYPE, instance_count=1,
-        hyperparameters={"model-version": model_version, "model-type": model_type},
-        base_job_name="ticket-triage-train", sagemaker_session=session,
-    )
-    step_train = TrainingStep(
-        name="TrainModel",
-        step_args=estimator.fit(inputs={
-            "train": TrainingInput(s3_data=outputs["train"].S3Output.S3Uri, content_type="text/csv"),
-        }),
-    )
-    model_data = step_train.properties.ModelArtifacts.S3ModelArtifacts
+    # 2. Train (same train.py either way; see TRAIN_WITH above)
+    if train_with == "training":
+        estimator = SKLearn(
+            entry_point="train.py", source_dir=str(SRC), framework_version=SKLEARN_VERSION,
+            py_version="py3", role=role_arn, instance_type=TRAINING_INSTANCE_TYPE, instance_count=1,
+            hyperparameters={"model-version": model_version, "model-type": model_type},
+            base_job_name="ticket-triage-train", sagemaker_session=session,
+        )
+        step_train = TrainingStep(
+            name="TrainModel",
+            step_args=estimator.fit(inputs={
+                "train": TrainingInput(s3_data=outputs["train"].S3Output.S3Uri, content_type="text/csv"),
+            }),
+        )
+        model_data = step_train.properties.ModelArtifacts.S3ModelArtifacts      # .../model.tar.gz
+        model_input = model_data
+    else:
+        train_args = processor("train").run(
+            code="train.py", source_dir=str(SRC),
+            inputs=[ProcessingInput(source=outputs["train"].S3Output.S3Uri, destination="/opt/ml/processing/train")],
+            outputs=[ProcessingOutput(output_name="model", source="/opt/ml/processing/model")],
+            arguments=["--train", "/opt/ml/processing/train",
+                       "--model-dir", "/opt/ml/processing/model_files",
+                       "--package-dir", "/opt/ml/processing/model",
+                       "--model-version", model_version, "--model-type", model_type],
+        )
+        step_train = ProcessingStep(name="TrainModel", step_args=train_args)
+        model_prefix = step_train.properties.ProcessingOutputConfig.Outputs["model"].S3Output.S3Uri
+        model_data = Join(on="/", values=[model_prefix, "model.tar.gz"])
+        model_input = model_prefix                                               # folder holding model.tar.gz
 
     # 3. Evaluate on the held-out split
     eval_prefix = Join(on="/", values=["s3:/", bucket, "evaluation", ExecutionVariables.PIPELINE_EXECUTION_ID])
@@ -88,7 +119,7 @@ def get_pipeline(*, region: str, role_arn: str, bucket: str, model_package_group
     eval_args = processor("eval").run(
         code="evaluate.py", source_dir=str(SRC),
         inputs=[
-            ProcessingInput(source=model_data, destination="/opt/ml/processing/model"),
+            ProcessingInput(source=model_input, destination="/opt/ml/processing/model"),
             ProcessingInput(source=outputs["test"].S3Output.S3Uri, destination="/opt/ml/processing/test"),
         ],
         outputs=[ProcessingOutput(output_name="evaluation", source="/opt/ml/processing/evaluation",
