@@ -82,3 +82,9 @@ def test_show_redacted_says_where_the_text_went(pii_tickets):
     assert "redacted_text" not in rejected and "sent_to" not in rejected
     plain = service(FakeClassifier("ok")).handle(pii_tickets[0])
     assert "redacted_text" not in plain
+
+
+def test_output_shows_the_retry(pii_tickets):
+    out = service(FakeClassifier("ok"), "bad_then_ok").handle(pii_tickets[0])
+    assert out["brief_status"] == "ok" and out["model_attempts"] == 2
+    assert service(FakeClassifier("ok")).handle(pii_tickets[2])["model_attempts"] == 0   # injection: never called

@@ -144,10 +144,10 @@ Bedrock can't be used: every on-demand Bedrock quota on the account is 0. The fo
 
 - [ ] **16. Output validation**
   ```bash
-  python -m app.triage tests/fixtures/tickets_with_pii.json --llm fake:bad_then_ok 2>&1 | tee docs/evidence/b2-validation.txt
-  python -m app.triage tests/fixtures/tickets_with_pii.json --llm fake:bad_json 2>&1 | tee -a docs/evidence/b2-validation.txt
+  python -m app.triage tests/fixtures/tickets_with_pii.json --classifier fake:ok --llm fake:bad_then_ok 2>&1 | tee docs/evidence/b2-validation.txt
+  python -m app.triage tests/fixtures/tickets_with_pii.json --classifier fake:ok --llm fake:bad_json 2>&1 | tee -a docs/evidence/b2-validation.txt
   ```
-  Evidence: `b2-validation.txt` (retry then accepted; twice invalid → fallback)
+  Evidence: `b2-validation.txt`: in the first run, T-1001 shows `"model_attempts": 2` with `"brief_status": "ok"` (invalid reply retried, then accepted); second run `model reply failed validation 2 times` (fallback)
 
 - [ ] **17. PII protection score** (uses the real test split from step 2; if you've since run `local_gate_demo.py` without `--input data/raw`, run step 2 again first)
   ```bash
@@ -168,8 +168,8 @@ Bedrock can't be used: every on-demand Bedrock quota on the account is 0. The fo
 
 - [ ] **18. Output safety**
   ```bash
-  python -m app.triage tests/fixtures/tickets_with_pii.json --llm fake:unsafe 2>&1 | tee docs/evidence/b4-unsafe-blocked.txt
-  python -m app.triage tests/fixtures/tickets_with_pii.json --llm fake:guardrail 2>&1 | tee -a docs/evidence/b4-unsafe-blocked.txt
+  python -m app.triage tests/fixtures/tickets_with_pii.json --classifier fake:ok --llm fake:unsafe 2>&1 | tee docs/evidence/b4-unsafe-blocked.txt
+  python -m app.triage tests/fixtures/tickets_with_pii.json --classifier fake:ok --llm fake:guardrail 2>&1 | tee -a docs/evidence/b4-unsafe-blocked.txt
   python -m pytest tests/test_gemini.py tests/test_briefing.py -v 2>&1 | tee docs/evidence/b4-safety-tests.txt
   ```
   Evidence: `b4-unsafe-blocked.txt` (a reply promising a refund and leaking an email is blocked; a reply stopped by the safety filter falls back), `b4-safety-tests.txt` (Gemini safety settings sent on every call; blocked prompts and replies handled; injection tickets never sent)

@@ -66,6 +66,7 @@ class TriageService:
             "route": route,
             "brief_status": result.status,
             "brief_fallback_reason": result.reason,
+            "model_attempts": result.attempts,   # 2 means the first reply was invalid and was retried
             "brief": result.brief,
             "pii_redacted": result.redacted_counts,
             "breaker_state": self.briefer.breaker.state,
