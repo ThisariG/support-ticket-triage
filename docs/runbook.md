@@ -136,8 +136,8 @@ Bedrock can't be used: every on-demand Bedrock quota on the account is 0. The fo
     2>&1 | tee docs/evidence/b1-gemini-brief.txt
   ```
   Evidence: `b1-gemini-brief.txt`:
-  - T-1001 and T-1002: routed by your endpoint, a valid brief from Gemini, `redacted_text_sent` showing placeholders, and PII counts
-  - T-1003: `input blocked: possible prompt injection` (never sent to Gemini)
+  - T-1001 and T-1002: routed by your endpoint, a valid brief from Gemini, `redacted_text` showing placeholders, `sent_to` listing both services, and PII counts
+  - T-1003: `input blocked: possible prompt injection`, and `sent_to` shows only the routing endpoint (never sent to Gemini)
   - T-1004: `rejected_input`
 
   Optional: `b1-ai-studio-usage.png`, the usage page in AI Studio showing your requests. Make sure no key is visible.
@@ -157,6 +157,14 @@ Bedrock can't be used: every on-demand Bedrock quota on the account is 0. The fo
   python scripts/inject_pii.py --input build/gate-demo/data/test/test.csv --count 40 --presidio 2>&1 | tee -a docs/evidence/b3-pii-eval.txt
   ```
   Evidence: `b3-pii-eval.txt`. Fill in the PII numbers in `DECISIONS.md`.
+
+  Optional, needs the endpoint: send 5 of those real tickets with fake details through the whole app:
+  ```bash
+  python -c "import json; t=json.load(open('build/pii_eval/tickets_with_injected_pii.json')); json.dump(t[:5], open('build/pii_eval/sample5.json','w'), indent=2)"
+  python -m app.triage build/pii_eval/sample5.json --classifier endpoint --llm gemini --show-redacted \
+    2>&1 | tee docs/evidence/b3-real-tickets-gemini.txt
+  ```
+  Evidence: `b3-real-tickets-gemini.txt` (placeholders in `redacted_text`; no personal details in the briefs)
 
 - [ ] **18. Output safety**
   ```bash

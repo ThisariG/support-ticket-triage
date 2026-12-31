@@ -28,10 +28,12 @@ from app.schemas import TicketIn
 
 
 class TriageService:
-    def __init__(self, classifier, briefer: Briefer, confidence_threshold: float = 0.6):
+    def __init__(self, classifier, briefer: Briefer, confidence_threshold: float = 0.6,
+                 show_redacted: bool = False):
         self.classifier = classifier
         self.briefer = briefer
         self.confidence_threshold = confidence_threshold
+        self.show_redacted = show_redacted   # add the redacted text and where it went (for evidence)
 
     def handle(self, raw_ticket: dict) -> dict:
         try:
@@ -58,7 +60,7 @@ class TriageService:
                      "decision": "manual_review", "reason": "classifier unavailable: %s" % error}
 
         result = self.briefer.brief(redaction, route["queue"] or "not yet routed")
-        return {
+        output = {
             "ticket_id": ticket.ticket_id,
             "status": "processed",
             "route": route,
@@ -68,9 +70,14 @@ class TriageService:
             "pii_redacted": result.redacted_counts,
             "breaker_state": self.briefer.breaker.state,
         }
+        if self.show_redacted:
+            output["redacted_text"] = redaction.text
+            # The endpoint is always given the redacted text; the foundation model only if it was called.
+            output["sent_to"] = ["routing endpoint"] + (["foundation model"] if result.attempts > 0 else [])
+        return output
 
 
-def build_service(classifier_opt: str, llm_opt: str, settings: Settings) -> TriageService:
+def build_service(classifier_opt: str, llm_opt: str, settings: Settings, show_redacted: bool = False) -> TriageService:
     if classifier_opt == "endpoint":
         classifier = EndpointClassifier(settings.endpoint_name, settings.region)
     elif classifier_opt == "local":
@@ -98,7 +105,8 @@ def build_service(classifier_opt: str, llm_opt: str, settings: Settings) -> Tria
         llm = FakeLLM(llm_opt.split(":", 1)[1])
     else:
         raise SystemExit("unknown --llm %r" % llm_opt)
-    return TriageService(classifier, Briefer(llm, CircuitBreaker()), settings.confidence_threshold)
+    return TriageService(classifier, Briefer(llm, CircuitBreaker()), settings.confidence_threshold,
+                         show_redacted=show_redacted)
 
 
 def main(argv=None) -> None:
@@ -106,17 +114,15 @@ def main(argv=None) -> None:
     parser.add_argument("tickets", help="JSON file with one ticket or a list of tickets")
     parser.add_argument("--classifier", default="local")
     parser.add_argument("--llm", default="fake:ok")
-    parser.add_argument("--show-redacted", action="store_true", help="also print the text sent onwards")
+    parser.add_argument("--show-redacted", action="store_true",
+                        help="also print the redacted text and which services received it")
     args = parser.parse_args(argv)
 
     data = json.loads(Path(args.tickets).read_text(encoding="utf-8"))
     tickets = data if isinstance(data, list) else [data]
-    service = build_service(args.classifier, args.llm, Settings.from_env())
+    service = build_service(args.classifier, args.llm, Settings.from_env(), show_redacted=args.show_redacted)
     for raw in tickets:
-        output = service.handle(raw)
-        if args.show_redacted and "body" in raw:
-            output["redacted_text_sent"] = pii.redact((raw.get("subject", "") + "\n" + raw["body"]).strip()).text
-        print(json.dumps(output, indent=2))
+        print(json.dumps(service.handle(raw), indent=2))
 
 
 if __name__ == "__main__":

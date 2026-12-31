@@ -71,3 +71,14 @@ def test_breaker_demo_file_opens_the_breaker():
     assert [o["breaker_state"] for o in outputs] == ["closed", "closed", "open", "open", "open"]
     assert "temporarily disabled" in outputs[3]["brief_fallback_reason"] and llm.calls == 3
     assert all(o["route"]["decision"] == "auto_route" for o in outputs)   # routing unaffected
+
+
+def test_show_redacted_says_where_the_text_went(pii_tickets):
+    svc = TriageService(FakeClassifier("ok"), Briefer(FakeLLM("ok")), confidence_threshold=0.6, show_redacted=True)
+    sent, injected, rejected = (svc.handle(pii_tickets[i]) for i in (0, 2, 3))
+    assert sent["sent_to"] == ["routing endpoint", "foundation model"]
+    assert "[EMAIL_1]" in sent["redacted_text"] and "@" not in sent["redacted_text"]
+    assert injected["sent_to"] == ["routing endpoint"]           # held back from the model
+    assert "redacted_text" not in rejected and "sent_to" not in rejected
+    plain = service(FakeClassifier("ok")).handle(pii_tickets[0])
+    assert "redacted_text" not in plain
