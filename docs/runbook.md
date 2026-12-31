@@ -152,11 +152,13 @@ Bedrock can't be used: every on-demand Bedrock quota on the account is 0. The fo
 - [ ] **17. PII protection score** (uses the real test split from step 2; if you've since run `local_gate_demo.py` without `--input data/raw`, run step 2 again first)
   ```bash
   python scripts/inject_pii.py --input build/gate-demo/data/test/test.csv --count 40 2>&1 | tee docs/evidence/b3-pii-eval.txt
-  # optional extra layer:
-  pip install presidio-analyzer && python -m spacy download en_core_web_lg
+  # second layer, for names mentioned mid-sentence (the regex layer only finds names after greetings and sign-offs):
+  pip install presidio-analyzer && python -m spacy download en_core_web_lg     # a few hundred MB
   python scripts/inject_pii.py --input build/gate-demo/data/test/test.csv --count 40 --presidio 2>&1 | tee -a docs/evidence/b3-pii-eval.txt
   ```
-  Evidence: `b3-pii-eval.txt`. Fill in the PII numbers in `DECISIONS.md`.
+  Evidence: `b3-pii-eval.txt` (both runs). Fill in the PII numbers in `DECISIONS.md`.
+
+  If the Presidio run finds more names and still removes nothing from the untouched tickets, switch it on in the app: set `PII_USE_PRESIDIO=true` in `.env`. The app then uses both layers for every ticket, and refuses to start if Presidio isn't installed. Run step 15 again afterwards, so its evidence matches.
 
   Optional, needs the endpoint: send 5 of those real tickets with fake details through the whole app:
   ```bash

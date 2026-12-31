@@ -109,6 +109,10 @@ def _presidio_engine():
     return AnalyzerEngine()
 
 
+def presidio_available() -> bool:
+    return _presidio_engine() is not None
+
+
 def _presidio_spans(text: str) -> list[Span]:
     engine = _presidio_engine()
     if engine is None:

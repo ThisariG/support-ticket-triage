@@ -30,6 +30,7 @@ class Settings:
     confidence_threshold: float
     llm_timeout_seconds: float
     local_model_dir: str
+    use_presidio: bool = False
 
     def __repr__(self) -> str:   # never print the API key
         return "Settings(region=%r, endpoint=%r, gemini_model=%r, bedrock_model=%r)" % (
@@ -51,4 +52,5 @@ class Settings:
             confidence_threshold=float(env("CONFIDENCE_THRESHOLD", "0.6")),
             llm_timeout_seconds=float(env("LLM_TIMEOUT_SECONDS", "15")),
             local_model_dir=env("LOCAL_MODEL_DIR", "build/model"),
+            use_presidio=env("PII_USE_PRESIDIO", "false").strip().lower() in ("1", "true", "yes"),
         )

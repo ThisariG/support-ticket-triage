@@ -29,11 +29,12 @@ from app.schemas import TicketIn
 
 class TriageService:
     def __init__(self, classifier, briefer: Briefer, confidence_threshold: float = 0.6,
-                 show_redacted: bool = False):
+                 show_redacted: bool = False, use_presidio: bool = False):
         self.classifier = classifier
         self.briefer = briefer
         self.confidence_threshold = confidence_threshold
         self.show_redacted = show_redacted   # add the redacted text and where it went (for evidence)
+        self.use_presidio = use_presidio     # second redaction layer for names (PII_USE_PRESIDIO=true)
 
     def handle(self, raw_ticket: dict) -> dict:
         try:
@@ -43,7 +44,7 @@ class TriageService:
                     "errors": [e["msg"] for e in error.errors()]}
 
         # Redact once, first. Everything downstream (our endpoint included) sees placeholders only.
-        redaction = pii.redact((ticket.subject + "\n" + ticket.body).strip())
+        redaction = pii.redact((ticket.subject + "\n" + ticket.body).strip(), use_presidio=self.use_presidio)
 
         try:
             prediction = self.classifier.predict(redaction.text)
@@ -106,8 +107,11 @@ def build_service(classifier_opt: str, llm_opt: str, settings: Settings, show_re
         llm = FakeLLM(llm_opt.split(":", 1)[1])
     else:
         raise SystemExit("unknown --llm %r" % llm_opt)
+    if settings.use_presidio and not pii.presidio_available():
+        raise SystemExit("PII_USE_PRESIDIO is on but Presidio isn't installed: "
+                         "pip install presidio-analyzer && python -m spacy download en_core_web_lg")
     return TriageService(classifier, Briefer(llm, CircuitBreaker()), settings.confidence_threshold,
-                         show_redacted=show_redacted)
+                         show_redacted=show_redacted, use_presidio=settings.use_presidio)
 
 
 def main(argv=None) -> None:

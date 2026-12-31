@@ -88,3 +88,31 @@ def test_output_shows_the_retry(pii_tickets):
     out = service(FakeClassifier("ok"), "bad_then_ok").handle(pii_tickets[0])
     assert out["brief_status"] == "ok" and out["model_attempts"] == 2
     assert service(FakeClassifier("ok")).handle(pii_tickets[2])["model_attempts"] == 0   # injection: never called
+
+
+def test_presidio_layer_is_used_when_switched_on(monkeypatch):
+    from app import pii
+
+    def fake_presidio(text):
+        start = text.index("Edwin Burns")
+        return [pii.Span("NAME", start, start + len("Edwin Burns"), "Edwin Burns")]
+
+    monkeypatch.setattr(pii, "_presidio_spans", fake_presidio)
+    ticket = {"ticket_id": "P-1", "subject": "Refund status",
+              "body": "Edwin Burns from our finance team asked me to follow up on this refund."}
+    on = TriageService(FakeClassifier("ok"), Briefer(FakeLLM("ok")), use_presidio=True, show_redacted=True)
+    off = TriageService(FakeClassifier("ok"), Briefer(FakeLLM("ok")), show_redacted=True)
+    assert "Edwin Burns" not in on.handle(ticket)["redacted_text"]
+    assert "Edwin Burns" in off.handle(ticket)["redacted_text"]          # regex alone misses bare names
+
+
+def test_presidio_switch_fails_loudly_when_not_installed(monkeypatch):
+    import pytest
+    from app import pii
+    from app.config import Settings
+    from app.triage import build_service
+
+    monkeypatch.setattr(pii, "presidio_available", lambda: False)
+    monkeypatch.setenv("PII_USE_PRESIDIO", "true")
+    with pytest.raises(SystemExit, match="Presidio"):
+        build_service("fake:ok", "fake:ok", Settings.from_env())

@@ -200,6 +200,8 @@ def main() -> None:
     args = parser.parse_args()
 
     eval_set = build_eval_set(load_tickets(Path(args.input)), args.count, args.seed)
+    if args.presidio and not pii.presidio_available():
+        raise SystemExit("--presidio needs: pip install presidio-analyzer && python -m spacy download en_core_web_lg")
     report = evaluate(eval_set, args.presidio)
     report["input"] = args.input
     out = Path(args.out)
