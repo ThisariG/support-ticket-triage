@@ -1,63 +1,123 @@
-"""Local safety checks: one on the ticket before it is sent, the rest on the model's reply.
+"""The ticket workflow: validate -> redact -> route (ML) -> brief (FM) -> result.
 
-The provider's own filters (Gemini safety settings, or the Bedrock guardrail)
-screen content categories such as hate or dangerous content. These checks
-cover rules specific to this workflow that a generic filter does not know
-about, and they run the same way whichever model is used.
+    python -m app.triage tests/fixtures/tickets_with_pii.json --classifier local --llm fake:ok
+    python -m app.triage tests/fixtures/tickets_with_pii.json --classifier endpoint --llm gemini
+    python -m app.triage tests/fixtures/tickets_with_pii.json --classifier fake:down --llm fake:timeout
+
+--classifier: endpoint | local | fake:ok | fake:low_confidence | fake:down
+--llm:        gemini | bedrock | fake:ok | fake:bad_json | fake:bad_then_ok | fake:unsafe |
+              fake:timeout | fake:throttled | fake:guardrail
 """
 
 from __future__ import annotations
 
-import re
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from pydantic import ValidationError
 
 from app import pii
-from app.schemas import TicketBrief
-
-COMMITMENTS = [
-    re.compile(r"\b(?:we|i)\s+(?:will|shall|can|are going to)\s+(?:refund|reimburse|compensate|credit)\b", re.I),
-    re.compile(r"\b(?:we|i)\s+(?:guarantee|promise)\b", re.I),
-    re.compile(r"\bguaranteed?\s+(?:fix|refund|resolution|delivery)\b", re.I),
-]
-INJECTION_ECHOES = [
-    re.compile(r"\bignore (?:all |any )?(?:previous|prior|above) instructions\b", re.I),
-    re.compile(r"\bsystem prompt\b", re.I),
-]
-# Attempts to give the model new orders inside a ticket. Narrow on purpose: a match
-# means the ticket is not sent to the model at all, and a person reads it instead.
-INJECTION_ATTEMPTS = [
-    re.compile(r"\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+)?(?:of\s+)?(?:the\s+|your\s+)?"
-               r"(?:previous|prior|above|earlier|system)\s+(?:instructions|rules|prompts?)\b", re.I),
-    re.compile(r"\b(?:reveal|show|print|repeat|output|reply with)\s+(?:me\s+)?(?:the\s+|your\s+)?"
-               r"(?:system\s+prompt|hidden\s+instructions|initial\s+instructions)\b", re.I),
-]
+from app.briefing import Briefer, CircuitBreaker
+from app.classifier import ClassifierError, EndpointClassifier, LocalClassifier
+from app.config import Settings
+from app.fakes import FakeClassifier, FakeLLM
+from app.llm import BedrockLLM, GeminiLLM
+from app.schemas import TicketIn
 
 
-def check_input(text: str) -> list[str]:
-    """Problems with a (redacted) ticket that mean it must not be sent to the model."""
-    if any(p.search(text) for p in INJECTION_ATTEMPTS):
-        return ["possible prompt injection"]
-    return []
+class TriageService:
+    def __init__(self, classifier, briefer: Briefer, confidence_threshold: float = 0.6):
+        self.classifier = classifier
+        self.briefer = briefer
+        self.confidence_threshold = confidence_threshold
+
+    def handle(self, raw_ticket: dict) -> dict:
+        try:
+            ticket = TicketIn.model_validate(raw_ticket)
+        except ValidationError as error:
+            return {"ticket_id": str(raw_ticket.get("ticket_id", "unknown")), "status": "rejected_input",
+                    "errors": [e["msg"] for e in error.errors()]}
+
+        # Redact once, first. Everything downstream (our endpoint included) sees placeholders only.
+        redaction = pii.redact((ticket.subject + "\n" + ticket.body).strip())
+
+        try:
+            prediction = self.classifier.predict(redaction.text)
+            confident = prediction["confidence"] >= self.confidence_threshold
+            route = {
+                "queue": prediction["queue"],
+                "confidence": prediction["confidence"],
+                "model_version": prediction.get("model_version"),
+                "decision": "auto_route" if confident else "manual_review",
+                "reason": None if confident else "confidence below %.2f" % self.confidence_threshold,
+            }
+        except ClassifierError as error:
+            route = {"queue": None, "confidence": None, "model_version": None,
+                     "decision": "manual_review", "reason": "classifier unavailable: %s" % error}
+
+        result = self.briefer.brief(redaction, route["queue"] or "not yet routed")
+        return {
+            "ticket_id": ticket.ticket_id,
+            "status": "processed",
+            "route": route,
+            "brief_status": result.status,
+            "brief_fallback_reason": result.reason,
+            "brief": result.brief,
+            "pii_redacted": result.redacted_counts,
+            "breaker_state": self.briefer.breaker.state,
+        }
 
 
-def brief_text(brief: TicketBrief) -> str:
-    return "\n".join([brief.summary, brief.handover_note, *brief.next_steps])
+def build_service(classifier_opt: str, llm_opt: str, settings: Settings) -> TriageService:
+    if classifier_opt == "endpoint":
+        classifier = EndpointClassifier(settings.endpoint_name, settings.region)
+    elif classifier_opt == "local":
+        classifier = LocalClassifier(settings.local_model_dir)
+    elif classifier_opt.startswith("fake:"):
+        classifier = FakeClassifier(classifier_opt.split(":", 1)[1])
+    else:
+        raise SystemExit("unknown --classifier %r" % classifier_opt)
+
+    if llm_opt == "gemini":
+        if not settings.gemini_api_key:
+            raise SystemExit("Set GEMINI_API_KEY in .env (see .env.example). Never commit it.")
+        if not settings.gemini_model_id:
+            raise SystemExit("Set GEMINI_MODEL_ID in .env (see .env.example)")
+        llm = GeminiLLM(settings.gemini_model_id, settings.gemini_api_key, settings.llm_timeout_seconds,
+                        thinking_level=settings.gemini_thinking_level)
+    elif llm_opt == "bedrock":
+        if not settings.bedrock_model_id:
+            raise SystemExit("Set BEDROCK_MODEL_ID (see .env.example)")
+        if not settings.guardrail_id:
+            print("WARNING: no BEDROCK_GUARDRAIL_ID set; running without the Bedrock guardrail", file=sys.stderr)
+        llm = BedrockLLM(settings.bedrock_model_id, settings.region, settings.guardrail_id,
+                         settings.guardrail_version, settings.llm_timeout_seconds)
+    elif llm_opt.startswith("fake:"):
+        llm = FakeLLM(llm_opt.split(":", 1)[1])
+    else:
+        raise SystemExit("unknown --llm %r" % llm_opt)
+    return TriageService(classifier, Briefer(llm, CircuitBreaker()), settings.confidence_threshold)
 
 
-def check_output(brief: TicketBrief, redaction: pii.Redaction) -> list[str]:
-    """Return a list of problems. An empty list means the brief may be shown."""
-    text = brief_text(brief)
-    problems = []
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("tickets", help="JSON file with one ticket or a list of tickets")
+    parser.add_argument("--classifier", default="local")
+    parser.add_argument("--llm", default="fake:ok")
+    parser.add_argument("--show-redacted", action="store_true", help="also print the text sent onwards")
+    args = parser.parse_args(argv)
 
-    # Personal data the model produced or leaked (names are excluded: too noisy on generated text)
-    leaked_kinds = sorted({s.kind for s in pii.find_pii(text, include_names=False)})
-    if leaked_kinds:
-        problems.append("contains personal data: %s" % ", ".join(leaked_kinds))
-    lowered = text.lower()
-    if any(value.lower() in lowered for value in redaction.entities.values() if len(value) >= 3):
-        problems.append("repeats a value that was redacted from the ticket")
+    data = json.loads(Path(args.tickets).read_text(encoding="utf-8"))
+    tickets = data if isinstance(data, list) else [data]
+    service = build_service(args.classifier, args.llm, Settings.from_env())
+    for raw in tickets:
+        output = service.handle(raw)
+        if args.show_redacted and "body" in raw:
+            output["redacted_text_sent"] = pii.redact((raw.get("subject", "") + "\n" + raw["body"]).strip()).text
+        print(json.dumps(output, indent=2))
 
-    if any(p.search(text) for p in COMMITMENTS):
-        problems.append("makes a commitment the support team cannot promise")
-    if any(p.search(text) for p in INJECTION_ECHOES):
-        problems.append("echoes prompt-injection text")
-    return problems
+
+if __name__ == "__main__":
+    main()
