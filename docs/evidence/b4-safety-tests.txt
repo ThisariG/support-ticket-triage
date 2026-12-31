@@ -1,7 +1,7 @@
 ============================= test session starts ==============================
-platform darwin -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /Users/thisari/Downloads/support-ticket-triage/.venv/bin/python
+platform darwin -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- support-ticket-triage/.venv/bin/python
 cachedir: .pytest_cache
-rootdir: /Users/thisari/Downloads/support-ticket-triage
+rootdir: support-ticket-triage
 configfile: pytest.ini
 plugins: platformdirs-4.16.0, Faker-40.83.0, anyio-4.16.0, huggingface_hub-2.8.0
 collecting ... collected 35 items

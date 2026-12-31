@@ -1,4 +1,4 @@
-Signed by: arn:aws:sts::265628784336:assumed-role/AccountFullAccessRole/a4281488-3011-7028-6f27-71f40e5c189f
+Signed by: arn:aws:sts::<account-id>:assumed-role/AccountFullAccessRole/<session>
 Endpoint: ticket-triage | status InService | config ticket-triage-v1-20261230151825 | registry version 1
 Latency: 7026 ms
 {

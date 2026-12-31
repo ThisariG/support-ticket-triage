@@ -19,7 +19,7 @@ Missed (fabricated values):
 
 Redactions on untouched tickets: none
 
-Saved /Users/thisari/Downloads/support-ticket-triage/build/pii_eval/tickets_with_injected_pii.json and /Users/thisari/Downloads/support-ticket-triage/build/pii_eval/report.json
+Saved support-ticket-triage/build/pii_eval/tickets_with_injected_pii.json and support-ticket-triage/build/pii_eval/report.json
 40 tickets (8 left untouched as controls), presidio=True
 
 detail (style)             added  removed  recall
@@ -33,4 +33,4 @@ PHONE (cued)                  14       14     100%
 
 Redactions on untouched tickets: none
 
-Saved /Users/thisari/Downloads/support-ticket-triage/build/pii_eval/tickets_with_injected_pii.json and /Users/thisari/Downloads/support-ticket-triage/build/pii_eval/report.json
+Saved support-ticket-triage/build/pii_eval/tickets_with_injected_pii.json and support-ticket-triage/build/pii_eval/report.json

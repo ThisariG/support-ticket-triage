@@ -326,7 +326,7 @@
     "confidence": null,
     "model_version": null,
     "decision": "manual_review",
-    "reason": "classifier unavailable: ValidationError: An error occurred (ValidationError) when calling the InvokeEndpoint operation: Endpoint does-not-exist of account 265628784336 not found."
+    "reason": "classifier unavailable: ValidationError: An error occurred (ValidationError) when calling the InvokeEndpoint operation: Endpoint does-not-exist of account <account-id> not found."
   },
   "brief_status": "ok",
   "brief_fallback_reason": null,
@@ -358,7 +358,7 @@
     "confidence": null,
     "model_version": null,
     "decision": "manual_review",
-    "reason": "classifier unavailable: ValidationError: An error occurred (ValidationError) when calling the InvokeEndpoint operation: Endpoint does-not-exist of account 265628784336 not found."
+    "reason": "classifier unavailable: ValidationError: An error occurred (ValidationError) when calling the InvokeEndpoint operation: Endpoint does-not-exist of account <account-id> not found."
   },
   "brief_status": "ok",
   "brief_fallback_reason": null,
@@ -388,7 +388,7 @@
     "confidence": null,
     "model_version": null,
     "decision": "manual_review",
-    "reason": "classifier unavailable: ValidationError: An error occurred (ValidationError) when calling the InvokeEndpoint operation: Endpoint does-not-exist of account 265628784336 not found."
+    "reason": "classifier unavailable: ValidationError: An error occurred (ValidationError) when calling the InvokeEndpoint operation: Endpoint does-not-exist of account <account-id> not found."
   },
   "brief_status": "fallback",
   "brief_fallback_reason": "input blocked: possible prompt injection",
