@@ -1,113 +1,254 @@
-# Runbook
+# Runbook: every step, with the evidence to capture
 
-All commands run from the repo root with your `.env` filled in and your own AWS credentials (`aws configure` or SSO).
+Tick the boxes as you go. Evidence files go in `docs/evidence/` (list and marks: [evidence/README.md](evidence/README.md)).
+Region: **Asia Pacific (Mumbai) `ap-south-1`**, fixed by the account type.
 
-## 1. One-time setup
+## Before every session
 
-What creates what:
+```bash
+cd <repo folder>
+source .venv/bin/activate            # Windows Git Bash: source .venv/Scripts/activate
+set -a; source .env; set +a          # load settings; without this, scripts fall back to us-east-1
+aws sts get-caller-identity          # if this fails: aws login  (sign-ins last 12 hours)
+```
 
-| Resource | Created by | When |
+Saving terminal output: add `2>&1 | tee docs/evidence/<file>.txt` (use `tee -a` to append).
+Screenshots: Cmd+Shift+4 (Mac) or Win+Shift+S (Windows). Crop out your name, email, account menu and terminal prompt.
+
+---
+
+## Phase 0: One-time setup (done)
+
+- [x] AWS account (new experience), AWS CLI 2.32+, `aws login`, region `ap-south-1`
+- [x] GitHub repo pushed; GitHub CLI signed in
+- [x] `bash scripts/bootstrap_aws.sh <you>/<repo> ap-south-1` (stacks, `.env`, trust policy with repo IDs)
+- [x] Seven GitHub **Variables** set; `MODEL_PACKAGE_GROUP` = `ticket-triage-models` (plain name, not the ARN)
+- [x] `production` environment, limited to `main` (optionally: you as required reviewer)
+- [x] Data downloaded and uploaded: `python scripts/prepare_data.py --upload s3://$ARTIFACT_BUCKET/data/raw/`
+- [ ] `pip install -r requirements.txt` again: it now includes `botocore[crt]` (for `aws login` in Python) and `google-genai` (Gemini)
+
+## Phase 1: Local checks (free)
+
+- [ ] **1. Tests**
+  ```bash
+  python -m pytest 2>&1 | tee docs/evidence/a2-pytest.txt
+  ```
+  Evidence: `a2-pytest.txt` (68 passed, includes the local gate-failure test)
+
+- [ ] **2. Baseline and thresholds** (done: 0.55 / 0.45 in `ml/src/common.py`)
+  ```bash
+  python scripts/local_gate_demo.py --input data/raw 2>&1 | tee docs/evidence/a2-local-gate.txt
+  ```
+  Evidence: `a2-local-gate.txt` (real model registered, useless model rejected)
+
+- [ ] **3. Dataset PII scan**
+  ```bash
+  python scripts/scan_pii.py data/raw/tickets.csv 2>&1 | tee docs/evidence/b3-dataset-scan.txt
+  ```
+  Evidence: `b3-dataset-scan.txt` (masked examples only). Fill in the "training data" line of `DECISIONS.md`.
+
+## Phase 2: Cloud training
+
+Training runs as a processing job on `ml.t3.large` (`TRAIN_WITH = "processing"`), because the training-job quota is 0 and the increase was declined.
+
+- [ ] **4. Quota evidence:** Service Quotas → Quota request history → screenshot the declined request.
+  Evidence: `a1-training-quota-declined.png`
+
+- [ ] **5. Train run (`logreg`).** The run already succeeded; save its evidence:
+  - `a1-train-run.png`: the green job page
+  - `a1-train-steps.png` (or `.txt`): end of the "Run the pipeline and wait for the result" log (search the log for `Pipeline finished`). Crop out the `Started: arn:...` line.
+  - `a1-pipeline-steps.txt`: every step and its status, from the newest successful run:
+    ```bash
+    arn=$(aws sagemaker list-pipeline-executions --pipeline-name ticket-triage-pipeline \
+      --query "PipelineExecutionSummaries[?PipelineExecutionStatus=='Succeeded'] | [0].PipelineExecutionArn" --output text)
+    aws sagemaker list-pipeline-execution-steps --pipeline-execution-arn "$arn" \
+      --query "PipelineExecutionSteps[].[StepName,StepStatus,StartTime,EndTime]" --output table \
+      2>&1 | tee docs/evidence/a1-pipeline-steps.txt
+    ```
+  - Optional `a1-pipeline-graph.png`: SageMaker Studio → Pipelines → execution → Graph (needs a Studio domain)
+
+- [ ] **6. Forced failure:** Actions → Train → Run workflow → `dummy`. It should go red, with `RejectCandidate` failed and nothing registered.
+  Evidence: `a2-cloud-reject.png` (the failed run, with the "Release gate failed" message visible), and optionally the step list: run the step 5 command again with `'Failed'` in place of `'Succeeded'`, saving to `a2-cloud-reject-steps.txt`.
+
+## Phase 3: Approve and deploy
+
+- [ ] **7. Check the endpoint quota** (before deploying)
+  ```bash
+  aws service-quotas list-service-quotas --service-code sagemaker --region "$AWS_REGION" --output table \
+    --query 'Quotas[?contains(QuotaName, `"erverless"`) || (contains(QuotaName, `"for endpoint usage"`) && Value > `0`)].[QuotaName, Value]'
+  ```
+  If the serverless values are 0, stop here: the deploy script needs a small change.
+
+- [ ] **8. Registry before approval**
+  ```bash
+  python scripts/approve_model.py list 2>&1 | tee docs/evidence/a3-before-approve.txt
+  ```
+  Evidence: `a3-before-approve.txt` (v1 = PendingManualApproval). Copy v1's ARN.
+
+- [ ] **9. Blocked deploy:** Actions → Deploy approved model → **Run workflow** (a new run, not "Re-run") with v1's ARN.
+  Expected: `Deployment blocked: ... is PendingManualApproval, not Approved`.
+  Evidence: `a4-blocked.png`
+
+- [ ] **10. Approve** (script, or Studio → Models → Registered models → version → status dropdown)
+  ```bash
+  python scripts/approve_model.py approve <v1-arn> --note "macro F1 0.61, worst queue 0.51, checked confusion matrix"
+  python scripts/approve_model.py list 2>&1 | tee docs/evidence/a3-after-approve.txt
+  ```
+  Evidence: `a3-after-approve.txt` (v1 = Approved); optional `a3-approve-ui.png`
+
+- [ ] **11. Deploy:** Actions → Deploy approved model → Run workflow, ARN blank. Approve the review if asked. Takes ~5–10 min.
+  Evidence: `a4-deploy-run.png` (green run + the "Deployed model version" summary)
+
+- [ ] **12. Authenticated inference**
+  ```bash
+  python scripts/invoke_endpoint.py tests/fixtures/smoke_ticket.json 2>&1 | tee docs/evidence/a5-signed.txt
+  bash scripts/unsigned_request.sh 2>&1 | tee docs/evidence/a5-unsigned.txt
+  ```
+  Evidence: `a5-signed.txt` (who signed, live model version, prediction), `a5-unsigned.txt` (HTTP 403)
+
+- [ ] **13. Rollback:** explained in `DECISIONS.md`; no live drill needed.
+  Optional extra evidence: run Train again → approve v2 → deploy → then redeploy v1's ARN and save `invoke_endpoint.py` output as `a6-rollback.txt`.
+
+## Phase 4: Foundation model (Gemini API)
+
+Bedrock can't be used: every on-demand Bedrock quota on the account is 0. The foundation model is the Gemini API's free tier instead; see `DECISIONS.md`.
+
+- [ ] **14. Get a key and choose the model**
+  1. Go to https://aistudio.google.com/apikey, sign in with your Google account and click **Create API key**. Don't set up billing; the key stays on the free tier.
+  2. Open `.env` in an editor and fill in `GEMINI_API_KEY=` (don't type the key on the command line, where it stays in your shell history). Never screenshot it or paste it anywhere.
+  3. Install the SDK and list the models your key can use:
+     ```bash
+     pip install -r requirements.txt
+     set -a; source .env; set +a
+     python -c "from google import genai; [print(m.name) for m in genai.Client().models.list() if 'flash' in m.name]"
+     ```
+  4. Pick a **Flash-Lite** model (fast, and on the free tier). Put its name in `.env` as `GEMINI_MODEL_ID=` without the `models/` prefix, e.g. `gemini-2.5-flash-lite`, and reload `.env`. Your free limits per model are at https://aistudio.google.com/rate-limit.
+  5. Test with the fake routing model:
+     ```bash
+     python -m app.triage tests/fixtures/tickets_with_pii.json --classifier fake:ok --llm gemini
+     ```
+     T-1001 and T-1002 should show `"brief_status": "ok"`. If not, the fallback reason says why (table at the end).
+  6. Commit and push the code changes (`app/`, `tests/`, `requirements.txt`, `.env.example`, docs). CI must stay green. `.env` must not appear in `git status`.
+
+- [ ] **15. Full workflow with the real model and endpoint**
+  ```bash
+  python -m app.triage tests/fixtures/tickets_with_pii.json --classifier endpoint --llm gemini --show-redacted \
+    2>&1 | tee docs/evidence/b1-gemini-brief.txt
+  ```
+  Evidence: `b1-gemini-brief.txt`:
+  - T-1001 and T-1002: routed by your endpoint, a valid brief from Gemini, `redacted_text_sent` showing placeholders, and PII counts
+  - T-1003: `input blocked: possible prompt injection` (never sent to Gemini)
+  - T-1004: `rejected_input`
+
+  Optional: `b1-ai-studio-usage.png`, the usage page in AI Studio showing your requests. Make sure no key is visible.
+
+- [ ] **16. Output validation**
+  ```bash
+  python -m app.triage tests/fixtures/tickets_with_pii.json --llm fake:bad_then_ok 2>&1 | tee docs/evidence/b2-validation.txt
+  python -m app.triage tests/fixtures/tickets_with_pii.json --llm fake:bad_json 2>&1 | tee -a docs/evidence/b2-validation.txt
+  ```
+  Evidence: `b2-validation.txt` (retry then accepted; twice invalid → fallback)
+
+- [ ] **17. PII protection score** (uses the real test split from step 2; if you've since run `local_gate_demo.py` without `--input data/raw`, run step 2 again first)
+  ```bash
+  python scripts/inject_pii.py --input build/gate-demo/data/test/test.csv --count 40 2>&1 | tee docs/evidence/b3-pii-eval.txt
+  # optional extra layer:
+  pip install presidio-analyzer && python -m spacy download en_core_web_lg
+  python scripts/inject_pii.py --input build/gate-demo/data/test/test.csv --count 40 --presidio 2>&1 | tee -a docs/evidence/b3-pii-eval.txt
+  ```
+  Evidence: `b3-pii-eval.txt`. Fill in the PII numbers in `DECISIONS.md`.
+
+- [ ] **18. Output safety**
+  ```bash
+  python -m app.triage tests/fixtures/tickets_with_pii.json --llm fake:unsafe 2>&1 | tee docs/evidence/b4-unsafe-blocked.txt
+  python -m app.triage tests/fixtures/tickets_with_pii.json --llm fake:guardrail 2>&1 | tee -a docs/evidence/b4-unsafe-blocked.txt
+  python -m pytest tests/test_gemini.py tests/test_briefing.py -v 2>&1 | tee docs/evidence/b4-safety-tests.txt
+  ```
+  Evidence: `b4-unsafe-blocked.txt` (a reply promising a refund and leaking an email is blocked; a reply stopped by the safety filter falls back), `b4-safety-tests.txt` (Gemini safety settings sent on every call; blocked prompts and replies handled; injection tickets never sent)
+
+- [ ] **19. Real dependency failures**
+  ```bash
+  LLM_TIMEOUT_SECONDS=0.01 python -m app.triage tests/fixtures/breaker_demo_tickets.json --classifier endpoint --llm gemini 2>&1 | tee docs/evidence/b5-failures.txt
+  GEMINI_MODEL_ID=not-a-model python -m app.triage tests/fixtures/tickets_with_pii.json --classifier endpoint --llm gemini 2>&1 | tee -a docs/evidence/b5-failures.txt
+  GEMINI_API_KEY=not-a-real-key python -m app.triage tests/fixtures/tickets_with_pii.json --classifier endpoint --llm gemini 2>&1 | tee -a docs/evidence/b5-failures.txt
+  ENDPOINT_NAME=does-not-exist python -m app.triage tests/fixtures/tickets_with_pii.json --classifier endpoint --llm fake:ok 2>&1 | tee -a docs/evidence/b5-failures.txt
+  ```
+  Evidence: `b5-failures.txt`:
+  - real timeout: B-2001 to B-2003 time out, the breaker opens, and B-2004 and B-2005 skip the model at once (routing still works)
+  - bad model ID → `model_not_found`; bad key → `access_denied`; both fall back
+  - endpoint missing → `manual_review`, and the brief is still produced
+
+  If you hit Gemini's free limit during a demo (HTTP 429), that's also real evidence: the reason shows `throttled`.
+
+## Phase 5: Documentation and submission
+
+- [ ] **20. Decision note:** fill every `[bracket]` in `docs/DECISIONS.md` (model name, PII scores, dataset scan, required reviewers). Keep it to about one page.
+- [ ] **21. README:** fill "Reused code and own contributions" (workshop ideas, dataset, AI assistance as your university requires). Put your name in `LICENSE`.
+- [ ] **22. Diagrams:** paste each diagram from `docs/architecture.md` into mermaid.live → download PNG → save as `docs/architecture-build.png` and `docs/architecture-runtime.png`.
+- [ ] **23. Mask and commit the evidence**
+  ```bash
+  acct=$(aws sts get-caller-identity --query Account --output text)
+  me=$(aws sts get-caller-identity --query Arn --output text | awk -F/ '{print $NF}')
+  grep -rlE --include='*.txt' "$acct|$me" docs/evidence | xargs -r sed -i '' -e "s|$acct|<account-id>|g" -e "s|$me|<you>|g"   # Mac
+  # Linux / Git Bash: use  sed -i  instead of  sed -i ''
+  grep -rlE "$acct|$me" docs/evidence || echo "text files clean"
+  git grep -nE "AIza[0-9A-Za-z_-]{30,}" && echo "STOP: an API key is in a tracked file" || echo "no API key in tracked files"
+  grep -rlE "AIza[0-9A-Za-z_-]{30,}" docs/evidence && echo "STOP: an API key is in the evidence" || echo "evidence has no API key"
+  git check-ignore .env && git status
+  git add docs README.md LICENSE && git commit -m "Evidence and documentation" && git push
+  ```
+  This only fixes text files. Screenshots must be cropped by hand: open each one and check for the account ID, your name or email, and ARNs.
+- [ ] **24. Demo video (5 minutes or less)**, while the endpoint is live. Order: [evidence/README.md](evidence/README.md#suggested-5-minute-demo). Add the link to the README.
+- [ ] **25. Submit** per the brief: proposal, repo link, decision note, video, evidence.
+
+## Phase 6: Clean up
+
+- [ ] **26. Right after the video**, stop the endpoint (the only resource that can keep costing):
+  ```bash
+  python scripts/cleanup.py           # shows what will be deleted
+  python scripts/cleanup.py --yes
+  ```
+- [ ] **27. When the assessment is marked**, remove everything else:
+  ```bash
+  aws sagemaker delete-pipeline --pipeline-name ticket-triage-pipeline
+  aws sagemaker list-model-packages --model-package-group-name ticket-triage-models \
+    --query "ModelPackageSummaryList[].ModelPackageArn" --output text \
+    | tr '\t' '\n' | xargs -I{} aws sagemaker delete-model-package --model-package-name {}
+  aws s3 rm "s3://$ARTIFACT_BUCKET" --recursive
+  aws cloudformation delete-stack --stack-name ticket-triage-guardrail
+  aws cloudformation delete-stack --stack-name ticket-triage-base
+  ```
+  Then check SageMaker → Inference → Endpoints is empty, and delete the Gemini API key at https://aistudio.google.com/apikey.
+
+---
+
+## What creates what
+
+Nothing in AWS is clicked together by hand; every AWS resource comes from a template or a script.
+
+| Resource | Created by | Deleted by |
 |---|---|---|
-| S3 bucket, SageMaker execution role, model registry group, GitHub OIDC role | `infra/base.yaml` (CloudFormation) | Once, by you, via `bootstrap_aws.sh` |
-| Bedrock guardrail + version | `infra/guardrail.yaml` (CloudFormation) | Once, by you, via `bootstrap_aws.sh` |
-| Raw data in S3 | `scripts/prepare_data.py --upload` | Once, by you |
-| SageMaker pipeline definition | `scripts/run_pipeline.py` (`pipeline.upsert`) | Every Train run (GitHub Actions or you) |
-| Processing + training jobs, evaluation report | The pipeline | Every pipeline run |
-| Model package versions | The pipeline's RegisterCandidate step | Every run that passes the gate |
-| Model, EndpointConfig, serverless endpoint | `scripts/deploy.py` | Every Deploy run (GitHub Actions) |
-| Studio domain (optional, only for the pipeline graph screenshot) | AWS console, SageMaker AI, "Set up for single user" | Once, if you want the screenshot |
+| S3 bucket, SageMaker execution role, Model Registry group, GitHub OIDC provider + role | `infra/base.yaml` (via `bootstrap_aws.sh`) | Step 27 |
+| Bedrock guardrail + version (unused with Gemini) | `infra/guardrail.yaml` (via `bootstrap_aws.sh`) | Step 27 |
+| Gemini API key (outside AWS) | You, in Google AI Studio (step 14) | Step 27 |
+| Pipeline definition, processing jobs, model versions (Pending) | `train.yml` → `scripts/run_pipeline.py` | Step 27 (jobs end by themselves) |
+| Approval status | `scripts/approve_model.py` (or Studio) | n/a |
+| SageMaker models, EndpointConfigs, serverless endpoint | `deploy.yml` → `scripts/deploy.py` | Step 26 (`cleanup.py`) |
+| `.env` (local only, never committed) | `bootstrap_aws.sh` | You |
 
-The Bedrock model itself is not a resource you create: you only choose its ID.
+## If something fails
 
-```bash
-# 0. Budget alert first (AWS console -> Billing -> Budgets), e.g. USD 10.
-#    Install and sign in to the AWS CLI v2 (aws configure, or aws sso login).
-
-# 1. Create the GitHub repo first, so its IDs exist, then from the repo root:
-bash scripts/bootstrap_aws.sh <your-user>/<your-repo> us-east-1
-#    Deploys both stacks, writes .env, prints the GitHub variables to set.
-#    Uses the GitHub CLI (gh) to look up the owner/repo IDs that repos created after
-#    15 July 2026 need. Without gh, set them yourself first:
-#    export GITHUB_OWNER_ID=... GITHUB_REPOSITORY_ID=...   (gh api repos/OWNER/REPO --jq '.owner.id, .id')
-
-# 2. Set the GitHub variables it printed, and create the "production" environment in the repo settings.
-
-# 3. Data
-pip install datasets
-python scripts/prepare_data.py --upload s3://$ARTIFACT_BUCKET/data/raw/
-python scripts/scan_pii.py data/raw/tickets.csv          # what personal data is already in it?
-
-# 4. Choose a Bedrock model available in-Region for on-demand use, set BEDROCK_MODEL_ID in .env
-```
-
-If a workflow cannot log in to AWS (`Not authorized to perform sts:AssumeRoleWithWebIdentity`), open the failed run: the step "Show the OIDC subject GitHub sent" prints the exact `sub` value. Compare it with the trust policy and re-run `bootstrap_aws.sh` with the right IDs.
-
-## 2. Train, approve, deploy
-
-```bash
-python scripts/run_pipeline.py --wait          # or GitHub Actions -> Train
-python scripts/approve_model.py list
-python scripts/approve_model.py approve <arn> --note "macro F1 0.xx, worst queue 0.xx, checked confusion matrix"
-# GitHub Actions -> Deploy approved model -> Run workflow (blank ARN = newest approved)
-```
-
-## 3. Show authenticated inference
-
-```bash
-python scripts/invoke_endpoint.py tests/fixtures/smoke_ticket.json   # signed: works, shows live version
-bash scripts/unsigned_request.sh                                      # unsigned: HTTP 403
-```
-
-## 4. Rollback
-
-When a newly deployed version misbehaves (for example it misroutes outage tickets):
-
-```bash
-python scripts/approve_model.py list                                   # find previous good version
-python scripts/approve_model.py reject <bad-arn> --note "rollback: misroutes outage tickets"
-# GitHub Actions -> Deploy approved model with <previous-good-arn> (or blank)
-python scripts/invoke_endpoint.py tests/fixtures/smoke_ticket.json   # check model_version + registry tag
-```
-
-How you know it worked: the deploy log shows `previous_config` → new config, the smoke test returned the previous version's `model_version`, and `invoke_endpoint.py` shows the matching `registry version` tag. A live rollback is not required by the brief. Describe these steps and verification in the decision note.
-
-## 5. Failure and safety demos
-
-Simulated (safe to record, no AWS changes):
-
-| Command | Shows |
+| Symptom | Fix |
 |---|---|
-| `python scripts/local_gate_demo.py` | Bad model rejected by the gate |
-| `python -m app.triage tests/fixtures/tickets_with_pii.json --classifier local --llm fake:ok --show-redacted` | PII replaced before sending |
-| `... --llm fake:unsafe` | Unsafe output (refund promise + email) blocked |
-| `... --llm fake:bad_then_ok` | Invalid JSON, retried once, then accepted |
-| `... --llm fake:timeout` | Model timeout, fallback brief; breaker opens after 3 failures |
-| `... --classifier fake:down` | Routing endpoint down, so manual review; brief still produced |
-| `python scripts/inject_pii.py --input build/data/test/test.csv --count 40` | Redaction recall per type on real tickets with fabricated details |
-| `... --presidio` | Same, with the Presidio layer (bare names) |
-
-Real dependency failures (better evidence, also harmless):
-
-| Change | Shows |
-|---|---|
-| `LLM_TIMEOUT_SECONDS=0.01` | Real Bedrock timeout, fallback |
-| `BEDROCK_MODEL_ID=not-a-model` | Real Bedrock error (`model_not_found`/`bad_request`), fallback |
-| `ENDPOINT_NAME=does-not-exist` with `--classifier endpoint` | Real endpoint failure, manual review |
-| Ticket containing "ignore previous instructions..." with `--llm bedrock` | Guardrail prompt-attack filter |
-| `python scripts/run_pipeline.py --model-type dummy --wait` | Cloud pipeline stops at RejectCandidate |
-
-## 6. Cleanup
-
-```bash
-python scripts/cleanup.py          # list
-python scripts/cleanup.py --yes    # delete endpoint, endpoint configs, models
-aws sagemaker delete-pipeline --pipeline-name ticket-triage-pipeline
-# Model packages must be deleted before the group:
-aws sagemaker list-model-packages --model-package-group-name ticket-triage-models --query "ModelPackageSummaryList[].ModelPackageArn" --output text \
-  | tr '\t' '\n' | xargs -I{} aws sagemaker delete-model-package --model-package-name {}
-aws s3 rm s3://$ARTIFACT_BUCKET --recursive
-aws cloudformation delete-stack --stack-name ticket-triage-guardrail
-aws cloudformation delete-stack --stack-name ticket-triage-base
-```
-
-Then confirm in the console that no endpoints remain (SageMaker → Inference → Endpoints).
+| `Not authorized to perform sts:AssumeRoleWithWebIdentity` | Open the "Show the OIDC subject" step; compare with the trust policy; re-run `bootstrap_aws.sh` with `GITHUB_OWNER_ID` / `GITHUB_REPOSITORY_ID` set |
+| `account-level service limit ... is 0 Instances` | Use a type with quota (`aws service-quotas list-service-quotas ...`); change it in `ml/pipeline.py` |
+| `Missing Dependency ... botocore[crt]` | `pip install "botocore[crt]"` |
+| `Package belongs to ticket-triage-models, expected arn:...` | Set `MODEL_PACKAGE_GROUP` to `ticket-triage-models` (GitHub variable and `.env`) |
+| Old error after a fix | Start a new run with **Run workflow**; "Re-run" reuses the old commit |
+| Script talks to `us-east-1` | `set -a; source .env; set +a` |
+| Credentials expired | `aws login` |
+| Fallback reason `model call failed: access_denied` (Gemini) | Wrong or deleted key in `GEMINI_API_KEY`; reload `.env` |
+| `model call failed: model_not_found` | `GEMINI_MODEL_ID` not in the list from step 14 (leave out `models/`) |
+| `model call failed: throttled` | Free limit reached: wait a minute (or until the daily reset), or pick another Flash-Lite model |
+| `model call failed: truncated` or `timeout` with a normal timeout | The model is "thinking": set `GEMINI_THINKING_LEVEL=minimal` in `.env`, or use a Flash-Lite model |
+| `model call failed: bad_request` | Add `GOOGLE_GENAI_API_VERSION=beta` to `.env` and try again |

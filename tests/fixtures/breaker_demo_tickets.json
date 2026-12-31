@@ -1,0 +1,27 @@
+[
+  {
+    "ticket_id": "B-2001",
+    "subject": "Dashboard slow",
+    "body": "The analytics dashboard takes over a minute to load since yesterday's update."
+  },
+  {
+    "ticket_id": "B-2002",
+    "subject": "Invoice question",
+    "body": "Our latest invoice shows two seats more than we have. Can you check the seat count?"
+  },
+  {
+    "ticket_id": "B-2003",
+    "subject": "Login loop",
+    "body": "After entering the code from the authenticator app, the login page loads again instead of the home page."
+  },
+  {
+    "ticket_id": "B-2004",
+    "subject": "Export to CSV",
+    "body": "The CSV export is missing the last column for reports with more than 50 rows."
+  },
+  {
+    "ticket_id": "B-2005",
+    "subject": "API rate limit",
+    "body": "Our integration gets HTTP 429 from your API after only a few requests per minute."
+  }
+]

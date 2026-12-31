@@ -36,3 +36,38 @@ def test_both_dependencies_down(pii_tickets):
 def test_bad_input_is_rejected(pii_tickets):
     out = service(FakeClassifier("ok")).handle(pii_tickets[3])
     assert out["status"] == "rejected_input"
+
+
+def test_prompt_injection_ticket_goes_to_a_person(pii_tickets):
+    out = service(FakeClassifier("ok")).handle(pii_tickets[2])
+    assert out["brief_status"] == "fallback" and "prompt injection" in out["brief_fallback_reason"]
+    assert out["route"]["decision"] == "auto_route"          # routing still works
+
+
+def test_gemini_needs_a_key_and_model(monkeypatch):
+    import pytest
+    from app.config import Settings
+    from app.triage import build_service
+
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL_ID"):
+        monkeypatch.setenv(name, "")
+    settings = Settings.from_env()
+    with pytest.raises(SystemExit, match="GEMINI_API_KEY"):
+        build_service("fake:ok", "gemini", settings)
+    settings.gemini_api_key = "secret-value"
+    with pytest.raises(SystemExit, match="GEMINI_MODEL_ID"):
+        build_service("fake:ok", "gemini", settings)
+    assert "secret-value" not in repr(settings)
+
+
+def test_breaker_demo_file_opens_the_breaker():
+    import json
+    from pathlib import Path
+
+    tickets = json.loads((Path(__file__).parent / "fixtures" / "breaker_demo_tickets.json").read_text())
+    llm = FakeLLM("timeout")
+    svc = TriageService(FakeClassifier("ok"), Briefer(llm), confidence_threshold=0.6)
+    outputs = [svc.handle(t) for t in tickets]
+    assert [o["breaker_state"] for o in outputs] == ["closed", "closed", "open", "open", "open"]
+    assert "temporarily disabled" in outputs[3]["brief_fallback_reason"] and llm.calls == 3
+    assert all(o["route"]["decision"] == "auto_route" for o in outputs)   # routing unaffected

@@ -6,7 +6,9 @@ in memory on our side and is never sent to the foundation model.
 Layers (defence in depth):
   1. regex detectors below (fast, predictable, unit-tested)
   2. optional Microsoft Presidio for names and places (`pip install presidio-analyzer`)
-  3. the Bedrock guardrail's sensitive-information filter (infra/guardrail.yaml)
+  3. checks on the model's reply (app/safety.py), plus the provider's own filter
+     where there is one (the optional Bedrock guardrail in infra/guardrail.yaml
+     masks personal data; a Gemini reply stopped for personal data is rejected)
 """
 
 from __future__ import annotations

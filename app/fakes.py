@@ -1,4 +1,4 @@
-"""Stand-ins for the endpoint and Bedrock, for tests and failure demos.
+"""Stand-ins for the endpoint and the foundation model, for tests and failure demos.
 
 They let you show every failure path on camera without breaking real AWS
 resources. Real-dependency failures can be shown too: see docs/runbook.md.

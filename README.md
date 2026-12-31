@@ -1,6 +1,6 @@
 # Support Ticket Triage — Applied AI Deployment prototype
 
-A support desk receives tickets. A **custom ML model** (deployed on SageMaker) routes each ticket to the right queue, and a **managed foundation model** (Amazon Bedrock) writes a short handover brief for the engineer. Personal data is removed before anything leaves the app, model output is validated and checked before anyone sees it, and every dependency failure falls back to a safe default.
+A support desk receives tickets. A **custom ML model** (deployed on SageMaker) routes each ticket to the right queue, and a **managed foundation model** (Google's Gemini API) writes a short handover brief for the engineer. Personal data is removed before anything leaves the app, model output is validated and checked before anyone sees it, and every dependency failure falls back to a safe default.
 
 - Architecture: [docs/architecture.md](docs/architecture.md)
 - Technical decision note (one page): [docs/DECISIONS.md](docs/DECISIONS.md)
@@ -21,15 +21,15 @@ ml/
   pipeline.py           SageMaker Pipeline: split -> train -> evaluate -> gate -> register | fail
 app/                    the ticket workflow (runs on your machine or any server)
   pii.py                redaction before text leaves the app (regex, optional Presidio)
-  llm.py                Bedrock Converse client + guardrail
+  llm.py                Gemini API client (default) and Bedrock client (optional)
   schemas.py            input and output shapes (Pydantic)
-  safety.py             output checks (leaked PII, promises, injection echoes)
+  safety.py             input check (prompt injection) + output checks (leaked PII, promises, injection echoes)
   briefing.py           retry, validation, circuit breaker, fallback
   classifier.py         signed calls to the endpoint (or a local model)
   triage.py             end-to-end workflow + CLI
   fakes.py              simulated dependencies for tests and failure demos
 scripts/                AWS setup, run pipeline, approve, deploy, invoke, cleanup, PII scan/evaluation, demos
-infra/                  CloudFormation: base resources + Bedrock guardrail
+infra/                  CloudFormation: base resources (+ optional Bedrock guardrail)
 .github/workflows/      ci.yml (tests), train.yml (pipeline), deploy.yml (separate deploy)
 data/sample/            synthetic tickets for tests and offline demos
 tests/                  unit tests + fabricated PII fixtures
@@ -37,7 +37,7 @@ tests/                  unit tests + fabricated PII fixtures
 
 ## 1. Try it offline (no AWS needed)
 
-Python 3.11 recommended.
+Python 3.11 recommended (3.10 at least, for the Gemini SDK).
 
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
@@ -54,13 +54,13 @@ No `make`? Each target is one command; see the [Makefile](Makefile).
 
 ## 2. AWS setup (once)
 
-All AWS resources come from two CloudFormation templates plus the scripts, so nothing is clicked together by hand. The table of what creates what is in [docs/runbook.md](docs/runbook.md#1-one-time-setup).
+All AWS resources come from two CloudFormation templates plus the scripts, so nothing is clicked together by hand. The table of what creates what is in [docs/runbook.md](docs/runbook.md#what-creates-what), along with every step and the evidence to save at each one.
 
 1. New AWS account on the Free plan, a budget alert, and the AWS CLI signed in.
 2. Create the GitHub repo, then run `bash scripts/bootstrap_aws.sh <owner>/<repo>`. It deploys `infra/base.yaml` and `infra/guardrail.yaml`, writes `.env` and prints the GitHub variables to set.
 3. Set those variables in GitHub (no secrets needed: GitHub signs in to AWS with OIDC) and create the `production` environment.
 4. `pip install datasets && python scripts/prepare_data.py --upload s3://<bucket>/data/raw/`
-5. Set `BEDROCK_MODEL_ID` in `.env`.
+5. Create a Gemini API key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY` and `GEMINI_MODEL_ID` in `.env` (never commit it). The foundation model is Gemini because the new AWS account's Bedrock quotas are all 0; see [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## 3. Release flow
 
@@ -72,31 +72,32 @@ All AWS resources come from two CloudFormation templates plus the scripts, so no
 | Deploy | Actions → **Deploy approved model** | Separate CD workflow; refuses unapproved versions |
 | Signed call | `python scripts/invoke_endpoint.py tests/fixtures/smoke_ticket.json` | Authenticated inference + live model version |
 | Unsigned call | `bash scripts/unsigned_request.sh` | Rejected with HTTP 403 |
-| Rollback | [docs/runbook.md](docs/runbook.md#4-rollback) | Redeploy previous approved version, verify version |
+| Rollback | [docs/DECISIONS.md](docs/DECISIONS.md#rollback) | Redeploy previous approved version, verify version |
 
 ## 4. Foundation model workflow
 
 ```bash
-python -m app.triage tests/fixtures/tickets_with_pii.json --classifier endpoint --llm bedrock --show-redacted
+python -m app.triage tests/fixtures/tickets_with_pii.json --classifier endpoint --llm gemini --show-redacted
 ```
 
-Failure demos (simulated and real) are listed in [docs/runbook.md](docs/runbook.md#5-failure-and-safety-demos).
+Failure and safety demos (simulated and real) are steps 16–19 of [docs/runbook.md](docs/runbook.md#phase-4-foundation-model-gemini-api).
 
 ### Testing PII protection
 
 Fabricated personal details are added to **test** tickets only (never to training data), then the redactor is scored:
 
 ```bash
-python scripts/inject_pii.py --input build/data/test/test.csv --count 40            # regex layer
+python scripts/local_gate_demo.py --input data/raw        # writes the test split to build/gate-demo/
+python scripts/inject_pii.py --input build/gate-demo/data/test/test.csv --count 40            # regex layer
 pip install presidio-analyzer && python -m spacy download en_core_web_lg
-python scripts/inject_pii.py --input build/data/test/test.csv --count 40 --presidio # + Presidio
+python scripts/inject_pii.py --input build/gate-demo/data/test/test.csv --count 40 --presidio # + Presidio
 ```
 
 On the synthetic sample (120 tickets) the regex layer removes 100% of emails, phones, account IDs, card numbers, IPs and names after a greeting or sign-off, but only about 15% of "bare" names with nothing around them. Adding Presidio brings bare names to 100%, with no false alarms on the untouched control tickets. Run it on the real test split and report your own numbers.
 
 ## 5. Cost and cleanup
 
-Uses serverless inference (pay per request) and `ml.m5.xlarge` jobs (covered by the SageMaker free trial). When the evidence is captured: `python scripts/cleanup.py --yes`, then delete the CloudFormation stacks ([runbook](docs/runbook.md#6-cleanup)).
+Uses serverless inference (pay per request) and `ml.t3.large` processing jobs; training runs as a processing job because the account's training-job quota is 0 (see [docs/DECISIONS.md](docs/DECISIONS.md)). When the evidence is captured: `python scripts/cleanup.py --yes`, then delete the CloudFormation stacks ([runbook](docs/runbook.md#phase-6-clean-up)).
 
 ## Data and licences
 

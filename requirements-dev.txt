@@ -7,3 +7,6 @@ cfn-lint>=1          # checks infra/*.yaml
 faker>=25            # fabricated names for scripts/inject_pii.py
 # For scripts/prepare_data.py only:  pip install datasets
 # Optional extra PII layer:  pip install presidio-analyzer && python -m spacy download en_core_web_lg
+botocore[crt] 
+botocore[crt]          # lets boto3 use `aws login` credentials
+google-genai>=1.51  

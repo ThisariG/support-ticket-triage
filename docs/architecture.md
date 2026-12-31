@@ -40,10 +40,12 @@ flowchart TD
     c -- ok --> conf{confidence >= 0.6?}
     conf -- no --> mr2[Route: manual_review]
     conf -- yes --> auto[Route: auto_route]
-    mr1 & mr2 & auto --> cb{Circuit breaker<br/>closed?}
+    mr1 & mr2 & auto --> inj{Prompt injection<br/>in the ticket?}
+    inj -- yes --> fb
+    inj -- no --> cb{Circuit breaker<br/>closed?}
     cb -- open --> fb[Fallback brief<br/>needs_human_review]
-    cb -- yes --> fm[Bedrock Converse<br/>+ guardrail]
-    fm -- error / timeout /<br/>guardrail intervened --> fb
+    cb -- yes --> fm[Gemini API<br/>JSON mode + safety filters]
+    fm -- error / timeout /<br/>safety filter blocked --> fb
     fm -- reply --> val{JSON matches<br/>TicketBrief schema?}
     val -- no, retry once --> fm
     val -- still no --> fb
@@ -52,7 +54,7 @@ flowchart TD
     safe -- pass --> ok[Brief shown to engineer]
 ```
 
-## AWS resources
+## Cloud resources
 
 | Resource | Created by | Purpose |
 |---|---|---|
@@ -62,4 +64,6 @@ flowchart TD
 | GitHub Actions role | infra/base.yaml | OIDC login for CI; can run pipeline and deploy, cannot approve |
 | SageMaker pipeline | scripts/run_pipeline.py | Split, train, evaluate, gate, register |
 | Serverless endpoint | scripts/deploy.py | Authenticated inference |
-| Bedrock guardrail | infra/guardrail.yaml | Content filters, PII masking, prompt-attack filter |
+| Bedrock guardrail (optional) | infra/guardrail.yaml | Used only with `--llm bedrock`: content filters, PII masking, prompt-attack filter |
+
+The foundation model itself is outside AWS: the Gemini API (Google AI Studio), called with an API key kept in `.env` on the machine running the app. Only redacted text is sent.

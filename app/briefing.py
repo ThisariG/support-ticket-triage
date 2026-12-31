@@ -1,8 +1,8 @@
 """Turn a (redacted) ticket into a validated, safe handover brief, or fall back.
 
 Order of checks:
-  circuit breaker -> model call -> JSON + schema validation (one retry)
-  -> local safety checks -> result
+  input check (prompt injection) -> circuit breaker -> model call
+  -> JSON + schema validation (one retry) -> local safety checks -> result
 Any failure returns a clearly marked fallback brief, so routing never stops
 just because the foundation model is down or misbehaving.
 """
@@ -88,6 +88,9 @@ class Briefer:
             return BriefResult("fallback", fallback_brief(redaction.text, reason), reason, attempts,
                                dict(redaction.counts))
 
+        input_problems = safety.check_input(redaction.text)
+        if input_problems:   # a content problem: never sent, and does not count against the breaker
+            return fallback("input blocked: %s" % "; ".join(input_problems), 0)
         if not self.breaker.allow():
             return fallback("model temporarily disabled after repeated failures", 0)
 
@@ -96,8 +99,10 @@ class Briefer:
             try:
                 raw = self.llm.complete(messages)
             except LLMError as error:
-                if error.kind != "guardrail_intervened":
-                    self.breaker.record_failure()   # dependency problem, not a content problem
+                if error.kind == "guardrail_intervened":   # content problem, not a dependency problem
+                    return fallback("blocked by the model's safety filter: %s" % (error.detail or "unknown"),
+                                    attempt)
+                self.breaker.record_failure()
                 return fallback("model call failed: %s" % error.kind, attempt)
             self.breaker.record_success()
 

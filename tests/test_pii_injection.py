@@ -2,7 +2,7 @@
 
 Uses scripts/inject_pii.py on the synthetic sample. Names with no greeting or
 sign-off around them ("bare" names) are a known limit of the regex layer: they
-are measured and reported, not asserted (Presidio and the Bedrock guardrail cover them).
+are measured and reported, not asserted (Presidio covers them; see scripts/inject_pii.py --presidio).
 """
 
 from __future__ import annotations
