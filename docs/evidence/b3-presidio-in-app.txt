@@ -1,0 +1,33 @@
+{
+  "ticket_id": "P-1",
+  "status": "processed",
+  "route": {
+    "queue": "Technical Support",
+    "confidence": 0.82,
+    "model_version": "fake",
+    "decision": "auto_route",
+    "reason": null
+  },
+  "brief_status": "ok",
+  "brief_fallback_reason": null,
+  "model_attempts": 1,
+  "brief": {
+    "summary": "Customer reports: Refund status\n[NAME_1] from our finance team asked me to follow up on the refund for last month.",
+    "customer_impact": "medium",
+    "next_steps": [
+      "Confirm the details with the customer",
+      "Check recent changes on the account"
+    ],
+    "handover_note": "Ticket summarised automatically from the redacted text. Refund status\n[NAME_1] from our finance team asked me to follow up on the refund for last month.",
+    "needs_human_review": false
+  },
+  "pii_redacted": {
+    "NAME": 1
+  },
+  "breaker_state": "closed",
+  "redacted_text": "Refund status\n[NAME_1] from our finance team asked me to follow up on the refund for last month.",
+  "sent_to": [
+    "routing endpoint",
+    "foundation model"
+  ]
+}

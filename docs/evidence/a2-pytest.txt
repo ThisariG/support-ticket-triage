@@ -1,0 +1,8 @@
+....................................................................     [100%]
+=============================== warnings summary ===============================
+tests/test_pipeline_definition.py: 13 warnings
+  /Users/thisari/Downloads/support-ticket-triage/.venv/lib/python3.13/site-packages/sagemaker/workflow/pipeline_context.py:340: UserWarning: Running within a PipelineSession, there will be No Wait, No Logs, and No Job being started.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+68 passed, 13 warnings in 6.96s

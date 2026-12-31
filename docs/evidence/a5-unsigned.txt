@@ -1,0 +1,3 @@
+POST https://runtime.sagemaker.ap-south-1.amazonaws.com/endpoints/ticket-triage/invocations (no signature)
+HTTP 403
+{"message":"Missing Authentication Token"}

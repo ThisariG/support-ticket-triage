@@ -1,0 +1,4 @@
+v1   PendingManualApproval  2026-12-28 16:27
+     arn:aws:sagemaker:ap-south-1:265628784336:model-package/ticket-triage-models/1
+     model_version=ff8adae+pipelines-exxojcc1juci-TrainModel-CMVrK3Vkyk metrics={'macro_f1': 0.609, 'min_class_recall': 0.507, 'accuracy': 0.599}
+

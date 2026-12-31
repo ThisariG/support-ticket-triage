@@ -1,0 +1,11 @@
+Scanned 28261 tickets (language=en, presidio=False)
+
+kind          tickets   share
+NAME               31    0.1%
+    row 134: Pr*******
+    row 1738: Pr*******
+    row 2611: Pr*******
+PHONE               1    0.0%
+    row 10994: +1*********
+
+Open a few of the rows above to decide: real personal data (redact training data too) or placeholders/false alarms (note it in the decision note).

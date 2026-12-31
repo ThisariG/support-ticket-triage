@@ -1,0 +1,15 @@
+Signed by: arn:aws:sts::265628784336:assumed-role/AccountFullAccessRole/a4281488-3011-7028-6f27-71f40e5c189f
+Endpoint: ticket-triage | status InService | config ticket-triage-v1-20261230151825 | registry version 1
+Latency: 7026 ms
+{
+  "queue": "Technical Support",
+  "confidence": 0.3242,
+  "scores": {
+    "Billing and Payments": 0.0862,
+    "Customer Service": 0.2137,
+    "IT Support": 0.1424,
+    "Product Support": 0.2334,
+    "Technical Support": 0.3242
+  },
+  "model_version": "ff8adae+pipelines-exxojcc1juci-TrainModel-CMVrK3Vkyk"
+}

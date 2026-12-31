@@ -1,0 +1,45 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /Users/thisari/Downloads/support-ticket-triage/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/thisari/Downloads/support-ticket-triage
+configfile: pytest.ini
+plugins: platformdirs-4.16.0, Faker-40.83.0, anyio-4.16.0, huggingface_hub-2.8.0
+collecting ... collected 35 items
+
+tests/test_gemini.py::test_success_sends_json_mode_safety_settings_and_system_prompt PASSED [  2%]
+tests/test_gemini.py::test_conversation_roles_are_mapped_for_the_retry PASSED [  5%]
+tests/test_gemini.py::test_thinking_level_is_optional PASSED             [  8%]
+tests/test_gemini.py::test_thought_parts_are_left_out PASSED             [ 11%]
+tests/test_gemini.py::test_blocked_prompt_is_a_guardrail_intervention PASSED [ 14%]
+tests/test_gemini.py::test_finish_reasons[SAFETY-guardrail_intervened] PASSED [ 17%]
+tests/test_gemini.py::test_finish_reasons[SPII-guardrail_intervened] PASSED [ 20%]
+tests/test_gemini.py::test_finish_reasons[PROHIBITED_CONTENT-guardrail_intervened] PASSED [ 22%]
+tests/test_gemini.py::test_finish_reasons[MAX_TOKENS-truncated] PASSED   [ 25%]
+tests/test_gemini.py::test_finish_reasons[OTHER-unexpected_finish] PASSED [ 28%]
+tests/test_gemini.py::test_empty_replies PASSED                          [ 31%]
+tests/test_gemini.py::test_api_errors_become_llm_errors[error0-throttled] PASSED [ 34%]
+tests/test_gemini.py::test_api_errors_become_llm_errors[error1-unavailable] PASSED [ 37%]
+tests/test_gemini.py::test_api_errors_become_llm_errors[error2-unavailable] PASSED [ 40%]
+tests/test_gemini.py::test_api_errors_become_llm_errors[error3-timeout] PASSED [ 42%]
+tests/test_gemini.py::test_api_errors_become_llm_errors[error4-access_denied] PASSED [ 45%]
+tests/test_gemini.py::test_api_errors_become_llm_errors[error5-access_denied] PASSED [ 48%]
+tests/test_gemini.py::test_api_errors_become_llm_errors[error6-model_not_found] PASSED [ 51%]
+tests/test_gemini.py::test_api_errors_become_llm_errors[error7-access_denied] PASSED [ 54%]
+tests/test_gemini.py::test_api_errors_become_llm_errors[error8-bad_request] PASSED [ 57%]
+tests/test_gemini.py::test_network_timeout_and_connection_errors PASSED  [ 60%]
+tests/test_gemini.py::test_error_kind_without_details PASSED             [ 62%]
+tests/test_gemini.py::test_real_client_can_be_built_offline PASSED       [ 65%]
+tests/test_briefing.py::test_valid_reply_is_accepted PASSED              [ 68%]
+tests/test_briefing.py::test_invalid_reply_is_retried_once PASSED        [ 71%]
+tests/test_briefing.py::test_invalid_reply_twice_falls_back PASSED       [ 74%]
+tests/test_briefing.py::test_unsafe_reply_is_blocked PASSED              [ 77%]
+tests/test_briefing.py::test_fallback_never_contains_raw_pii PASSED      [ 80%]
+tests/test_briefing.py::test_breaker_opens_after_repeated_failures_and_recovers PASSED [ 82%]
+tests/test_briefing.py::test_guardrail_block_does_not_trip_breaker PASSED [ 85%]
+tests/test_briefing.py::test_parse_brief_handles_code_fences PASSED      [ 88%]
+tests/test_briefing.py::test_safety_flags_prompt_injection_echo PASSED   [ 91%]
+tests/test_briefing.py::test_prompt_injection_in_ticket_is_never_sent PASSED [ 94%]
+tests/test_briefing.py::test_ordinary_tickets_pass_the_input_check PASSED [ 97%]
+tests/test_briefing.py::test_guardrail_reason_names_the_side PASSED      [100%]
+
+============================== 35 passed in 0.38s ==============================

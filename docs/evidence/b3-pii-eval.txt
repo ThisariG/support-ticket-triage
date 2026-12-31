@@ -1,0 +1,36 @@
+40 tickets (8 left untouched as controls), presidio=False
+
+detail (style)             added  removed  recall
+ACCOUNT_ID (cued)             20       20     100%
+CARD (cued)                    3        3     100%
+EMAIL (cued)                  20       20     100%
+IP_ADDRESS (cued)              4        4     100%
+NAME (bare)                    7        1      14%
+NAME (cued)                   37       37     100%
+PHONE (cued)                  14       14     100%
+
+Missed (fabricated values):
+  R-02583  NAME (bare)        Edwin Burns
+  R-02398  NAME (bare)        Thomas Beck
+  R-00879  NAME (bare)        Barbara Sanders
+  R-00203  NAME (bare)        Lynn Mitchell
+  R-03880  NAME (bare)        Jessica Roberts
+  R-00385  NAME (bare)        Amanda Diaz
+
+Redactions on untouched tickets: none
+
+Saved /Users/thisari/Downloads/support-ticket-triage/build/pii_eval/tickets_with_injected_pii.json and /Users/thisari/Downloads/support-ticket-triage/build/pii_eval/report.json
+40 tickets (8 left untouched as controls), presidio=True
+
+detail (style)             added  removed  recall
+ACCOUNT_ID (cued)             20       20     100%
+CARD (cued)                    3        3     100%
+EMAIL (cued)                  20       20     100%
+IP_ADDRESS (cued)              4        4     100%
+NAME (bare)                    7        7     100%
+NAME (cued)                   37       37     100%
+PHONE (cued)                  14       14     100%
+
+Redactions on untouched tickets: none
+
+Saved /Users/thisari/Downloads/support-ticket-triage/build/pii_eval/tickets_with_injected_pii.json and /Users/thisari/Downloads/support-ticket-triage/build/pii_eval/report.json

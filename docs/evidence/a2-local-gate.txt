@@ -1,0 +1,8 @@
+Release gate: macro F1 >= 0.55 AND lowest per-queue recall >= 0.45
+
+logreg  {"macro_f1": 0.609, "min_class_recall": 0.506, "accuracy": 0.598}
+        -> REGISTER (pending approval)
+dummy   {"macro_f1": 0.102, "min_class_recall": 0.0, "accuracy": 0.341}
+        -> REJECT (nothing registered)
+           - macro F1 0.102 is below 0.550
+           - lowest per-queue recall 0.000 is below 0.450
